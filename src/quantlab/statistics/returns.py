@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+
 from quantlab.statistics._validation import TimeSeries, as_frame, restore
 
 

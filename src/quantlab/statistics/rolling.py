@@ -10,19 +10,19 @@ def rolling_mean(data: TimeSeries, window: int) -> TimeSeries:
     return restore(frame.rolling(window, min_periods=window).mean(), data)
 
 
-def rolling_std(data: TimeSeries, window: int, *, ddof: int = 1) -> TimeSeries: 
+def rolling_std(data: TimeSeries, window: int, *, ddof: int = 1) -> TimeSeries:
     """Trailing standard deviation with explicit degrees of freedom"""
     integer(window, "window")
     integer(ddof, "ddof", minimum=0)
 
     if ddof >= window:
         raise ValueError("ddof must be smaller than window.")
-    
+
     frame = as_frame(data)
     return restore(frame.rolling(window, min_periods=window).std(ddof=ddof), data)
 
 
-def z_score( 
+def z_score(
     data: TimeSeries, window: int, *, ddof: int = 1, lag: int = 0
 ) -> TimeSeries:
     """Standardize each row against its trailing window ending lag rows earlier"""

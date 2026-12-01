@@ -64,7 +64,9 @@ def test_invalid_time_index(index: list[int]) -> None:
         simple_returns(pd.Series([100.0, 110.0], index=index))
 
 
-@pytest.mark.parametrize("data", [pd.Series(dtype=float), pd.Series(["1", "2"]), pd.Series([True, False])])
+@pytest.mark.parametrize(
+    "data", [pd.Series(dtype=float), pd.Series(["1", "2"]), pd.Series([True, False])]
+)
 def test_invalid_input(data: pd.Series) -> None:
     with pytest.raises(ValueError):
         rolling_mean(data, 2)
@@ -74,7 +76,7 @@ def test_rolling_mean_and_std() -> None:
     data = pd.Series([1.0, 2.0, 3.0, 4.0])
     np.testing.assert_allclose(rolling_mean(data, 3), [np.nan, np.nan, 2, 3])
     np.testing.assert_allclose(rolling_std(data, 3), [np.nan, np.nan, 1, 1])
-    assert rolling_std(data, 3, ddof=0).iloc[-1] == pytest.approx(np.sqrt(2/3))
+    assert rolling_std(data, 3, ddof=0).iloc[-1] == pytest.approx(np.sqrt(2 / 3))
 
 
 def test_z_score() -> None:
@@ -111,18 +113,28 @@ def test_invalid_ddof_and_lag() -> None:
 @pytest.mark.parametrize("function", [rolling_mean, rolling_std, z_score])
 def test_rolling_prefix_invariance(function) -> None:
     data = pd.Series([1.0, 2.0, 3.0, 4.0, 1000.0])
-    pd.testing.assert_series_equal(function(data, 3).iloc[:4], function(data.iloc[:4], 3))
+    pd.testing.assert_series_equal(
+        function(data, 3).iloc[:4], function(data.iloc[:4], 3)
+    )
 
 
 def test_correlation_covariance() -> None:
-    data = pd.DataFrame({"A": [1., 2., 3.], "B": [2., 4., 6.], "C": [3., 2., 1.]})
-    np.testing.assert_allclose(correlation_matrix(data), [[1, 1, -1], [1, 1, -1], [-1, -1, 1]])
-    np.testing.assert_allclose(covariance_matrix(data), [[1, 2, -1], [2, 4, -2], [-1, -2, 1]])
-    np.testing.assert_allclose(covariance_matrix(data, ddof=0), covariance_matrix(data) * 2 / 3)
+    data = pd.DataFrame(
+        {"A": [1.0, 2.0, 3.0], "B": [2.0, 4.0, 6.0], "C": [3.0, 2.0, 1.0]}
+    )
+    np.testing.assert_allclose(
+        correlation_matrix(data), [[1, 1, -1], [1, 1, -1], [-1, -1, 1]]
+    )
+    np.testing.assert_allclose(
+        covariance_matrix(data), [[1, 2, -1], [2, 4, -2], [-1, -2, 1]]
+    )
+    np.testing.assert_allclose(
+        covariance_matrix(data, ddof=0), covariance_matrix(data) * 2 / 3
+    )
 
 
 def test_common_sample() -> None:
-    data = pd.DataFrame({"A": [1., 2., 3., 4.], "B": [2., np.nan, 4., 8.]})
+    data = pd.DataFrame({"A": [1.0, 2.0, 3.0, 4.0], "B": [2.0, np.nan, 4.0, 8.0]})
     pd.testing.assert_frame_equal(covariance_matrix(data), data.dropna().cov())
     pd.testing.assert_frame_equal(correlation_matrix(data), data.dropna().corr())
     with pytest.raises(ValueError):
@@ -130,15 +142,19 @@ def test_common_sample() -> None:
 
 
 def test_constant_correlation() -> None:
-    frame = pd.DataFrame({"A": [1., 2., 3.], "B": [2., 2., 2.]})
+    frame = pd.DataFrame({"A": [1.0, 2.0, 3.0], "B": [2.0, 2.0, 2.0]})
     assert correlation_matrix(frame)["B"].isna().all()
     assert covariance_matrix(frame)["B"].eq(0).all()
 
 
 def test_volatility() -> None:
-    returns = pd.Series([-0.01, 0., 0.01, np.nan])
-    assert annualized_volatility(returns, periods_per_year=252) == pytest.approx(0.01 * np.sqrt(252))
-    assert annualized_volatility(returns, periods_per_year=365) == pytest.approx(0.01 * np.sqrt(365))
+    returns = pd.Series([-0.01, 0.0, 0.01, np.nan])
+    assert annualized_volatility(returns, periods_per_year=252) == pytest.approx(
+        0.01 * np.sqrt(252)
+    )
+    assert annualized_volatility(returns, periods_per_year=365) == pytest.approx(
+        0.01 * np.sqrt(365)
+    )
     result = rolling_volatility(returns, 3, periods_per_year=252)
     assert result.iloc[2] == pytest.approx(0.01 * np.sqrt(252))
     assert pd.isna(result.iloc[3])
@@ -183,7 +199,9 @@ def test_cointegration_reference(synthetic_series) -> None:
     assert result.reject_null()
 
 
-@pytest.mark.parametrize("data", [pd.Series([1.0] * 40), pd.Series(range(10)), pd.Series([1.0, np.nan] * 20)])
+@pytest.mark.parametrize(
+    "data", [pd.Series([1.0] * 40), pd.Series(range(10)), pd.Series([1.0, np.nan] * 20)]
+)
 def test_invalid_econometric_series(data: pd.Series) -> None:
     with pytest.raises(ValueError):
         adf_test(data)
@@ -199,5 +217,8 @@ def test_collinear_cointegration(synthetic_series) -> None:
     from statsmodels.tools.sm_exceptions import CollinearityWarning
 
     x, _, _ = synthetic_series
-    with pytest.warns(CollinearityWarning), pytest.raises(ValueError, match="Degenerate"):
+    with (
+        pytest.warns(CollinearityWarning),
+        pytest.raises(ValueError, match="Degenerate"),
+    ):
         cointegration_test(2 * x + 5, x)

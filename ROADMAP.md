@@ -9,12 +9,12 @@
 | Language | Python 3.12 |
 | Market data provider | `yfinance` only |
 | Current phase | Phase 0 — Core infrastructure |
-| Current step | Step 4 — Data validation, preprocessing and Parquet caching |
-| Phase 0 progress | 3/10 steps confirmed complete |
+| Current step | Step 5 — Mathematical and statistical utilities |
+| Phase 0 progress | 4/10 steps treated as complete (Step 4 inferred from readiness to advance) |
 | First strategy project | Project 01 — Pairs Trading |
-| Last updated | 2026-11-25 |
+| Last updated | 2026-11-30 |
 
-Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is in progress. See the development log for evidence and remaining uncertainties.
+Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is in progress. See the development log for evidence and remaining uncertainties.
 
 ## 1. Project vision
 
@@ -95,6 +95,7 @@ quantitative-trading-lab/
 │       │   └── validation.py
 │       ├── statistics/
 │       │   ├── returns.py
+│       │   ├── rolling.py
 │       │   ├── correlation.py
 │       │   ├── stationarity.py
 │       │   └── volatility.py
@@ -153,8 +154,8 @@ Only the data layer should directly call `yfinance`. Strategies receive standard
 | 1 | Repository initialization and Python packaging | Complete | 1–2 hours |
 | 2 | Testing infrastructure and GitHub Actions | Complete | 1–2 hours |
 | 3 | Historical market data collection | Complete | 1–2 hours |
-| 4 | Data validation, preprocessing and caching | In progress | 2–3 hours |
-| 5 | Mathematical and statistical utilities | Not started | 2–4 hours |
+| 4 | Data validation, preprocessing and caching | Complete (user progression) | 2–3 hours |
+| 5 | Mathematical and statistical utilities | In progress | 2–4 hours |
 | 6 | Portfolio accounting and position management | Not started | 3–5 hours |
 | 7 | Backtesting and execution engine | Not started | 4–8 hours |
 | 8 | Performance and risk metrics | Not started | 3–5 hours |
@@ -226,6 +227,8 @@ Suggested commit: `feat: implement Yahoo Finance historical data loader`
 
 ### Step 4 — Data validation, preprocessing and Parquet caching
 
+Status: treated as complete on user progression. Individual checklist boxes remain unchecked because local verification evidence was not supplied.
+
 - [ ] Define a canonical long-form data schema and validate required fields.
 - [ ] Normalize dates/timestamps, sort observations, detect duplicates and validate numeric prices.
 - [ ] Preserve unavailable data as missing; do not silently invent prices, volume or trading bars.
@@ -250,7 +253,7 @@ Initial schema (exact implementation to be finalized during this step):
 
 Set `auto_adjust` explicitly rather than relying on changing defaults. Do not confuse adjusted series with raw executable prices, or count dividends twice. Do not aggregate assets in different currencies without an explicit conversion method; initial portfolio tests can use USD instruments.
 
-Implementation plan (Step 4 in progress; proposed code supplied as `phase0_step4.zip`):
+Implementation record (code supplied as `phase0_step4.zip`; Step 4 treated as complete based on user progression; individual local acceptance checks below were not independently inspected):
 
 - Install `pyarrow` with `uv add pyarrow`. Keep `yfinance` as the only data provider. Preserve the Step 3 `load_historical_data` API and existing tests.
 - Add `src/quantlab/data/schema.py`, `validation.py`, `preprocessing.py`, `cache.py`, `tests/unit/test_market_data.py`, `scripts/cache_demo.py`, and `docs/data_sources.md`. Update `data/__init__.py` to export the new functions if desired; keep existing exports.
@@ -258,7 +261,7 @@ Implementation plan (Step 4 in progress; proposed code supplied as `phase0_step4
 - Treat daily dates as timezone-naive midnight session labels (not executable timestamps). Preserve local date when removing timezone; reject intraday labels. `align_prices` supports observed-date inner intersection and outer union without filling; default field is `adjusted_close`, and users must explicitly select `close` if adjusted data is unavailable. No full exchange-calendar validation, same-instant cross-asset alignment or FX conversion yet.
 - `get_market_data(instruments, start_date, end_date, cache_dir=Path("data/cache"), refresh=False)` wraps the existing loader and returns canonical data. Key uses sorted instruments, metadata, dates, schema version and fixed options. Each entry has a Parquet file and JSON manifest recording request, retrieval time, row count and SHA-256 checksum. Validate content on reads, explicitly refresh invalid entries, stage writes before replacement, and assume one writer at a time. No TTL or range merging. Cache snapshots are not point-in-time archives or proof of complete session coverage.
 - Preserve reported OHLC and separately reported adjusted close. No invented prices, dividends or corporate-action accounting; adjusted close is not an execution price. Step 6/7 must define simulation policy.
-- Proposed test file contains 23 cases; 15 non-Parquet cases passed in the assistant's isolated Pandas 2.2.3 environment with temporary Step 3 loader/exceptions stand-ins. Eight Parquet-dependent cases were not run because PyArrow is not installed there. Actual repository, local dependency versions, strict Mypy/Ruff, Windows CI, and live demo have not been verified. Run all tests locally, including the real Parquet round-trip, and run the manual demo twice before marking Step 4 complete.
+- Proposed test file contains 23 cases; 15 non-Parquet cases passed in the assistant's isolated Pandas 2.2.3 environment with temporary Step 3 loader/exceptions stand-ins. Eight Parquet-dependent cases were not run because PyArrow is not installed there. Actual repository, local dependency versions, strict Mypy/Ruff, Windows CI, and live demo have not been verified. These were the original verification requirements. The user subsequently indicated readiness for Step 5; exact local verification outputs were not supplied.
 
 **Acceptance:** normalized data can be cached, loaded and validated consistently, with documented calendar and adjustment semantics.
 
@@ -273,6 +276,15 @@ Suggested commit: `feat: normalize and cache historical market data`
 - [ ] Add ADF and Engle-Granger cointegration helpers where appropriate.
 - [ ] Test known values, constant series, missing values, insufficient history and invalid inputs.
 - [ ] Ensure rolling calculations only use information available at the evaluation time.
+
+Implementation supplied as `phase0_step5.zip` (Step 5 in progress):
+
+- Add `scipy` and `statsmodels>=0.14.6,<0.15` with `uv add scipy "statsmodels>=0.14.6,<0.15"`. The Statsmodels constraint preserves the tested 0.14.x tuple-return interface. Add a scoped Mypy missing-import override for `statsmodels` and `statsmodels.*` if needed; do not weaken strict checking globally.
+- Add `src/quantlab/statistics/{__init__,_validation,returns,rolling,correlation,volatility,stationarity}.py`, `tests/unit/test_statistics.py`, `scripts/statistics_demo.py`, and `docs/statistics.md`. Do not replace Step 4 data files, existing tests, workflows, or lockfile. The local check script continues applying safe Ruff fixes and formatting; CI remains check-only.
+- Public API: `simple_returns`, `log_returns`, `rolling_mean`, `rolling_std`, `z_score`, `correlation_matrix`, `covariance_matrix`, `annualized_volatility`, `rolling_volatility`, `adf_test`, `cointegration_test`, and `TestResult`. Returns and rolling helpers support Series and DataFrames, preserve labels, reject invalid inputs and never fill gaps. Window defaults require full trailing windows; sample standard deviation uses ddof=1. Z-score supports lag=0 or a prior window (lag=1); zero variance yields NaN.
+- Correlation and covariance use common complete return rows with a configurable minimum. Volatility requires explicit periods_per_year; scalar annualized volatility accepts one Series and rolling volatility supports Series/DataFrames. Do not equate adjacent observations with equal elapsed time or align different markets as simultaneous merely because their session dates match.
+- ADF and Engle-Granger tests use intercept and AIC lag selection; require at least 30 nonconstant complete observations; cointegration requires identical indexes. Degenerate nonfinite test results are rejected. Result includes test statistic, p-value, 1/5/10% critical values, input count, and reject_null method. I(1) assumption, multiple testing, formation-only fitting and no look-ahead execution are documented. This step does not select pairs or implement trading strategies.
+- Isolated verification: 42/42 new tests passed on Linux Python 3.13.5, NumPy 2.3.5, Pandas 2.2.3, SciPy 1.17.0, Statsmodels 0.14.6; 144/151 statements covered (~95%) for statistics package alone. Synthetic demo ran successfully. Ruff/Mypy unavailable in assistant environment; Python 3.12, live demo, complete repository and GitHub Actions not verified. Run `uv run pytest tests/unit/test_statistics.py -v`, `uv run python scripts/statistics_demo.py`, `uv run python scripts/statistics_demo.py --live`, then `./scripts/check.ps1` (PowerShell) and check CI. Exact local results pending.
 
 **Acceptance:** statistical outputs match hand-calculated or trusted reference examples, and edge cases have documented behavior.
 
@@ -565,7 +577,7 @@ CI should use locked dependencies, run applicable quality checks and produce a c
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
-| 0 | Core infrastructure | In progress (3/10) |
+| 0 | Core infrastructure | In progress (4/10) |
 | 1 | Traditional statistical trading projects | Planned |
 | 2 | Advanced statistical and stochastic models | Planned |
 | 3 | Portfolio optimization and arbitrage | Planned; some methods deferred for data limitations |
@@ -579,12 +591,12 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 
 ### Current checkpoint
 
-- **Last completed step:** Phase 0, Step 3 — Historical market data collection (user-confirmed).
+- **Last completed step:** Phase 0, Step 4 — Data validation, preprocessing and Parquet caching (inferred from user readiness for Step 5; detailed evidence not supplied).
 - **Current phase:** Phase 0 — Core infrastructure.
-- **Next action:** Step 4 — Data validation, preprocessing and Parquet caching. Install PyArrow, integrate the supplied Step 4 files, run `scripts/check.ps1` and `uv run python scripts/cache_demo.py` twice; verify cache reuse, no fabricated bars and CI. Record results and commit before Step 5.
+- **Next action:** Step 5 — Mathematical and statistical utilities. Install SciPy and Statsmodels 0.14.x, extract `phase0_step5.zip`, add the scoped Mypy override, run the new tests and synthetic and live demos, run `scripts/check.ps1`, update README, commit and verify CI. Record results before advancing to Step 6.
 - **Repository state:** Windows local checkout, branch `main` observed; `quantlab` editable installation and package build successful. Remote URL and final Step 1 commit hash not supplied.
-- **Tests / CI:** Steps 2 and 3 complete per user confirmation; exact Step 3 outputs not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
-- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 full integration and Parquet tests are pending; exact license text not inspected.
+- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 isolated tests: 42 passed, ~95% statement coverage on statistics only. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
+- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 full repository checks, Python 3.12 compatibility in the actual environment, strict Mypy/Ruff and live demo are pending. Exact license text not inspected.
 - **Data source:** `yfinance` only. Do not add CoinGecko, Alpaca, CCXT or any other provider unless the scope is explicitly changed later.
 - **User workflow:** Work through one development step at a time, explain what is being built and why, test before progressing, suggest a descriptive Git commit, and update this file after verified milestones.
 
@@ -598,6 +610,8 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 | 2026-11-24 | Phase 0, Step 3 | Started historical market data collection. Planned yfinance-only daily loader, explicit adjustment and date semantics, response normalization, errors, mocked tests and manual demo. | Implementation and checks pending at that time. |
 | 2026-11-25 | Phase 0, Step 3 | User confirmed completion of historical market data collection. | User-confirmed; local tests, coverage, live demo, CI and commit hash not independently inspected. |
 | 2026-11-25 | Phase 0, Step 4 | Started validation, canonical schema, explicit alignment and request-addressed Parquet cache; supplied implementation and offline tests. | 15 non-Parquet cases passed with isolated loader stand-ins; 8 Parquet cases, full repo quality checks and actual CI pending. |
+| 2026-11-30 | Phase 0, Step 4 | User indicated readiness for Step 5; Step 4 treated as complete. | Individual local results, CI and commit hash not supplied. |
+| 2026-11-30 | Phase 0, Step 5 | Supplied statistics package, offline tests, synthetic/live demo and methodology notes. | 42 isolated tests passed; 144/151 statements covered; synthetic demo passed. Full local quality checks and CI pending. |
 
 ### How to update this file
 
@@ -633,4 +647,4 @@ Upload the latest `ROADMAP.md` to the new chat (and share the current repository
 
 ---
 
-**Next milestone: complete Phase 0, Step 4 — Data validation, preprocessing and Parquet caching.**
+**Next milestone: complete Phase 0, Step 5 — Mathematical and statistical utilities.**

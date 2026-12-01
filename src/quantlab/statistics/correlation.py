@@ -1,6 +1,7 @@
 """Cross asset statistics on common complete case return sample"""
 
 import pandas as pd
+
 from quantlab.statistics._validation import as_frame, integer
 
 
@@ -11,7 +12,7 @@ def _complete_returns(returns: pd.DataFrame, min_observations: int) -> pd.DataFr
 
     if len(frame) < min_observations:
         raise ValueError("Insufficient complete return observations.")
-    
+
     return frame
 
 
@@ -32,5 +33,5 @@ def covariance_matrix(
 
     if ddof >= len(frame):
         raise ValueError("ddof must be smaller than the complete sample size.")
-    
+
     return frame.cov(ddof=ddof)

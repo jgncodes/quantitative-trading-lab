@@ -189,6 +189,74 @@ and do not require network access.
 Historical market data is intended for educational
 research and is not guaranteed to be complete or accurate.
 
+## Mathematical and Statistical Utilities
+
+The shared `quantlab.statistics` package provides
+reusable mathematical and econometric functionality
+for quantitative financial research.
+
+### Supported Functionality
+
+- Simple and logarithmic returns
+- Rolling means and standard deviations
+- Rolling Z-scores
+- Pearson correlation matrices
+- Covariance matrices
+- Annualized and rolling volatility
+- Augmented Dickey-Fuller tests
+- Engle-Granger cointegration tests
+
+### Example
+
+```python
+from quantlab.data import (
+    Instrument,
+    get_market_data,
+    align_prices,
+)
+
+from quantlab.statistics import (
+    simple_returns,
+    correlation_matrix,
+    cointegration_test,
+)
+
+instruments = [
+    Instrument("KO", "equity", "USD"),
+    Instrument("PEP", "equity", "USD"),
+]
+
+data = get_market_data(
+    instruments,
+    start_date="2020-01-01",
+    end_date="2026-01-01",
+)
+
+prices = align_prices(data)
+returns = simple_returns(prices)
+
+print(correlation_matrix(returns))
+print(cointegration_test(prices["KO"], prices["PEP"]))
+```
+
+### Statistical Demonstration
+
+Run the deterministic synthetic demonstration:
+
+```bash
+uv run python scripts/statistics_demo.py
+```
+
+Run the demonstration using historical market data:
+
+```bash
+uv run python scripts/statistics_demo.py --live
+```
+
+See [Statistical Methodology](docs/statistics.md)
+for mathematical conventions, assumptions, missing-data
+handling, and research limitations.
+
 ## Development Roadmap
 
 Development is organized into incremental phases.
