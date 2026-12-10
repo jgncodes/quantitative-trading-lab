@@ -1,13 +1,15 @@
 """Single currency, average cost portfolio ledger for simulated fills"""
 
-from math import fsum
 from collections.abc import Mapping, Sequence
-from quantlab.backtesting.positions import apply_fill
+from math import fsum
+
 from quantlab.backtesting._validation import finite, positive
 from quantlab.backtesting.models import Fill, PortfolioSnapshot, Position, Trade
+from quantlab.backtesting.positions import apply_fill
 
 # Absolute tolerance for floating-point currency comparisons only.
 _CASH_TOLERANCE = 1e-9
+
 
 class PortfolioConstraintError(ValueError):
     """A proposed fill batch violates the educational capital policy."""
@@ -19,8 +21,13 @@ def _mark(prices: Mapping[str, float], symbol: str) -> float:
     return positive(prices[symbol], f"market price for {symbol}")
 
 
-def _snapshot(*, cash: float, positions: Mapping[str, Position], 
-              prices: Mapping[str, float], realized: float, fees: float, 
+def _snapshot(
+    *,
+    cash: float,
+    positions: Mapping[str, Position],
+    prices: Mapping[str, float],
+    realized: float,
+    fees: float,
 ) -> PortfolioSnapshot:
     values: list[float] = []
     unrealized_values: list[float] = []
@@ -59,9 +66,7 @@ class Portfolio:
     at current liability value; no cash borrowing for risk-increasing fills
     """
 
-    def __init__(
-        self, initial_cash: float, *, max_gross_leverage: float = 1.0
-    ) -> None:
+    def __init__(self, initial_cash: float, *, max_gross_leverage: float = 1.0) -> None:
         self._initial_cash = positive(initial_cash, "initial_cash")
         self._max_gross_leverage = positive(max_gross_leverage, "max_gross_leverage")
         self._cash = self._initial_cash

@@ -9,12 +9,12 @@
 | Language | Python 3.12 |
 | Market data provider | `yfinance` only |
 | Current phase | Phase 0 — Core infrastructure |
-| Current step | Step 5 — Mathematical and statistical utilities |
-| Phase 0 progress | 4/10 steps treated as complete (Step 4 inferred from readiness to advance) |
+| Current step | Step 6 — Portfolio accounting and position management |
+| Phase 0 progress | 5/10 steps complete (Step 4 inferred from readiness to advance) |
 | First strategy project | Project 01 — Pairs Trading |
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-01 |
 
-Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is in progress. See the development log for evidence and remaining uncertainties.
+Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is complete per the user’s confirmation on 2026-12-01; individual local results and commit hashes were not supplied. Step 6 is in progress. See the development log for evidence and remaining uncertainties.
 
 ## 1. Project vision
 
@@ -155,8 +155,8 @@ Only the data layer should directly call `yfinance`. Strategies receive standard
 | 2 | Testing infrastructure and GitHub Actions | Complete | 1–2 hours |
 | 3 | Historical market data collection | Complete | 1–2 hours |
 | 4 | Data validation, preprocessing and caching | Complete (user progression) | 2–3 hours |
-| 5 | Mathematical and statistical utilities | In progress | 2–4 hours |
-| 6 | Portfolio accounting and position management | Not started | 3–5 hours |
+| 5 | Mathematical and statistical utilities | Complete (user confirmation) | 2–4 hours |
+| 6 | Portfolio accounting and position management | In progress | 3–5 hours |
 | 7 | Backtesting and execution engine | Not started | 4–8 hours |
 | 8 | Performance and risk metrics | Not started | 3–5 hours |
 | 9 | Visualization and reporting | Not started | 2–4 hours |
@@ -269,22 +269,22 @@ Suggested commit: `feat: normalize and cache historical market data`
 
 ### Step 5 — Mathematical and statistical utilities
 
-- [ ] Implement simple and logarithmic returns.
-- [ ] Implement rolling means, standard deviations and Z-scores.
-- [ ] Implement return correlation and covariance matrices.
-- [ ] Implement volatility and annualization with explicit frequency conventions.
-- [ ] Add ADF and Engle-Granger cointegration helpers where appropriate.
-- [ ] Test known values, constant series, missing values, insufficient history and invalid inputs.
-- [ ] Ensure rolling calculations only use information available at the evaluation time.
+- [x] Implement simple and logarithmic returns.
+- [x] Implement rolling means, standard deviations and Z-scores.
+- [x] Implement return correlation and covariance matrices.
+- [x] Implement volatility and annualization with explicit frequency conventions.
+- [x] Add ADF and Engle-Granger cointegration helpers where appropriate.
+- [x] Test known values, constant series, missing values, insufficient history and invalid inputs.
+- [x] Ensure rolling calculations only use information available at the evaluation time.
 
-Implementation supplied as `phase0_step5.zip` (Step 5 in progress):
+Implementation supplied as `phase0_step5.zip` (Step 5 complete per user confirmation):
 
 - Add `scipy` and `statsmodels>=0.14.6,<0.15` with `uv add scipy "statsmodels>=0.14.6,<0.15"`. The Statsmodels constraint preserves the tested 0.14.x tuple-return interface. Add a scoped Mypy missing-import override for `statsmodels` and `statsmodels.*` if needed; do not weaken strict checking globally.
 - Add `src/quantlab/statistics/{__init__,_validation,returns,rolling,correlation,volatility,stationarity}.py`, `tests/unit/test_statistics.py`, `scripts/statistics_demo.py`, and `docs/statistics.md`. Do not replace Step 4 data files, existing tests, workflows, or lockfile. The local check script continues applying safe Ruff fixes and formatting; CI remains check-only.
 - Public API: `simple_returns`, `log_returns`, `rolling_mean`, `rolling_std`, `z_score`, `correlation_matrix`, `covariance_matrix`, `annualized_volatility`, `rolling_volatility`, `adf_test`, `cointegration_test`, and `TestResult`. Returns and rolling helpers support Series and DataFrames, preserve labels, reject invalid inputs and never fill gaps. Window defaults require full trailing windows; sample standard deviation uses ddof=1. Z-score supports lag=0 or a prior window (lag=1); zero variance yields NaN.
 - Correlation and covariance use common complete return rows with a configurable minimum. Volatility requires explicit periods_per_year; scalar annualized volatility accepts one Series and rolling volatility supports Series/DataFrames. Do not equate adjacent observations with equal elapsed time or align different markets as simultaneous merely because their session dates match.
 - ADF and Engle-Granger tests use intercept and AIC lag selection; require at least 30 nonconstant complete observations; cointegration requires identical indexes. Degenerate nonfinite test results are rejected. Result includes test statistic, p-value, 1/5/10% critical values, input count, and reject_null method. I(1) assumption, multiple testing, formation-only fitting and no look-ahead execution are documented. This step does not select pairs or implement trading strategies.
-- Isolated verification: 42/42 new tests passed on Linux Python 3.13.5, NumPy 2.3.5, Pandas 2.2.3, SciPy 1.17.0, Statsmodels 0.14.6; 144/151 statements covered (~95%) for statistics package alone. Synthetic demo ran successfully. Ruff/Mypy unavailable in assistant environment; Python 3.12, live demo, complete repository and GitHub Actions not verified. Run `uv run pytest tests/unit/test_statistics.py -v`, `uv run python scripts/statistics_demo.py`, `uv run python scripts/statistics_demo.py --live`, then `./scripts/check.ps1` (PowerShell) and check CI. Exact local results pending.
+- Isolated verification: 42/42 new tests passed on Linux Python 3.13.5, NumPy 2.3.5, Pandas 2.2.3, SciPy 1.17.0, Statsmodels 0.14.6; 144/151 statements covered (~95%) for statistics package alone. Synthetic demo ran successfully. Ruff/Mypy unavailable in assistant environment; Python 3.12, live demo, complete repository and GitHub Actions not verified. Run `uv run pytest tests/unit/test_statistics.py -v`, `uv run python scripts/statistics_demo.py`, `uv run python scripts/statistics_demo.py --live`, then `./scripts/check.ps1` (PowerShell) and check CI. User confirmed completion on 2026-12-01; exact local results remain unreported. The checklist reflects that confirmation, not independent execution of the local repository.
 
 **Acceptance:** statistical outputs match hand-calculated or trusted reference examples, and edge cases have documented behavior.
 
@@ -299,6 +299,16 @@ Suggested commit: `feat: add tested quantitative statistical utilities`
 - [ ] Define behavior for missing prices, insufficient buying power and short proceeds.
 - [ ] Document the corporate action and short-financing treatment used by the initial simulation.
 - [ ] Test cash conservation, long/short P&L, position closing, fees and multi-asset accounting with hand-worked fixtures.
+
+Implementation supplied as `phase0_step6.zip` (Step 6 in progress):
+
+- New files: `src/quantlab/backtesting/{__init__,_validation,models,positions,portfolio}.py`, `tests/unit/{test_positions,test_portfolio}.py`, `scripts/portfolio_demo.py`, `docs/portfolio.md`. No existing package files, dependencies, CI workflows or lockfile require replacement. Import `Fill` from `quantlab.backtesting.models` and `Portfolio` and `PortfolioConstraintError` from `quantlab.backtesting.portfolio`. Package marker intentionally has no eager imports so partial commits are importable.
+- Signed fractional quantities; immutable `Fill`, `Position`, `Trade`, `PortfolioSnapshot`; pure `apply_fill` implements weighted average cost, reductions, closure and reversals. Fee amounts are supplied by the caller, expensed immediately and tracked separately from gross realized/unrealized price P&L. Equity = initial cash + realized + unrealized − fees; no deposits/withdrawals.
+- `Portfolio(initial_cash, max_gross_leverage=1.0)` supports `execute`, atomic `execute_batch`, `snapshot`, defensive positions and immutable journal. Explicit finite positive marks for every held and traded symbol (normalized keys); missing marks raise errors. No stale prices or implicit mark carry-forward. Fill prices may differ from marks. Batch capital checks occur at final state, not each leg. A rejected batch does not change the ledger.
+- Simplified single-currency capital policy: available cash = cash − current marked short liability; no spending short collateral or cash borrowing to add risk. Batches containing any opening/increase/reversal require positive equity, nonnegative available cash and gross exposure within the configurable leverage cap (absolute 1e-9 monetary tolerance). Pure reductions may proceed despite breach or insolvency, even leaving negative cash/equity; no automatic liquidation. Gross leverage is None at nonpositive equity. Not a realistic brokerage margin model.
+- Price-only accounting: no dividends, splits, FX, financing, borrow fees, interest or short availability. Step 7 must define a consistent price/quantity basis, explicit execution timing, missing-bar/stale-mark policy, and document corporate action approximations. Do not treat adjusted close as an executable price or assume Yahoo-reported OHLC is unadjusted original execution data. No time scheduling, orders or strategy logic in Step 6.
+- Verification performed in isolated Linux Python 3.13.5: 65/65 tests passed, 193/195 statements and 48/48 branches covered for the new accounting package (combined coverage rounds to 99%). Synthetic demo passed: $10,000 initial equity, $9,996 after opening 25 long A and 25 short B at $100 each with $2 per fill, $10,371 at marks A=$110/B=$95, $10,367 after closing; gross realized P&L $375, cumulative fees $8, net P&L $367. No real data used. Full repository, Python 3.12, Ruff, Mypy, and GitHub CI not verified in the assistant environment.
+- Local verification: extract ZIP at repository root, review files, run `uv run pytest tests/unit/test_positions.py tests/unit/test_portfolio.py -v`, `uv run python scripts/portfolio_demo.py`, and `./scripts/check.ps1` in PowerShell. Update README and mark Step 6 complete only after local verification and user confirmation. Review and commit in small groups: package marker/validation/models, position transitions + tests, portfolio ledger + tests, demo/methodology, then README/roadmap. Avoid `git add .` until all files are reviewed. Prefer a dedicated feature branch and keep CI check-only.
 
 **Acceptance:** deterministic accounting examples reconcile to expected cash, positions and equity. Unsupported brokerage or margin behavior is clearly documented rather than implied.
 
@@ -368,7 +378,7 @@ Suggested commit: `docs: finalize phase zero research infrastructure`
 - [ ] Historical stock and cryptocurrency retrieval using `yfinance` only (manual live verification recorded separately from offline tests).
 - [ ] Standardized, validated historical market data and local Parquet caching.
 - [ ] Documented price adjustments, calendars, date boundaries and missing-data policy.
-- [ ] Tested returns, Z-scores, correlation and other initial statistical utilities.
+- [x] Tested returns, Z-scores, correlation and other initial statistical utilities (Step 5 user-confirmed; isolated tests recorded).
 - [ ] Verified buy-and-hold and multi-asset long/short backtests.
 - [ ] Verified cash, position and equity accounting with known test values.
 - [ ] Explicit execution timing and costs; look-ahead prevention tested.
@@ -577,7 +587,7 @@ CI should use locked dependencies, run applicable quality checks and produce a c
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
-| 0 | Core infrastructure | In progress (4/10) |
+| 0 | Core infrastructure | In progress (5/10) |
 | 1 | Traditional statistical trading projects | Planned |
 | 2 | Advanced statistical and stochastic models | Planned |
 | 3 | Portfolio optimization and arbitrage | Planned; some methods deferred for data limitations |
@@ -591,12 +601,12 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 
 ### Current checkpoint
 
-- **Last completed step:** Phase 0, Step 4 — Data validation, preprocessing and Parquet caching (inferred from user readiness for Step 5; detailed evidence not supplied).
+- **Last completed step:** Phase 0, Step 5 — Mathematical and statistical utilities (user confirmed 2026-12-01; exact local test/CI results not supplied).
 - **Current phase:** Phase 0 — Core infrastructure.
-- **Next action:** Step 5 — Mathematical and statistical utilities. Install SciPy and Statsmodels 0.14.x, extract `phase0_step5.zip`, add the scoped Mypy override, run the new tests and synthetic and live demos, run `scripts/check.ps1`, update README, commit and verify CI. Record results before advancing to Step 6.
+- **Next action:** Step 6 — Portfolio accounting and position management. Extract `phase0_step6.zip`, review and stage the modules in dependency order, run the new tests and offline demo, run `scripts/check.ps1`, update README and roadmap, commit and verify CI. Record results before advancing to Step 7.
 - **Repository state:** Windows local checkout, branch `main` observed; `quantlab` editable installation and package build successful. Remote URL and final Step 1 commit hash not supplied.
-- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 isolated tests: 42 passed, ~95% statement coverage on statistics only. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
-- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 full repository checks, Python 3.12 compatibility in the actual environment, strict Mypy/Ruff and live demo are pending. Exact license text not inspected.
+- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 complete per user confirmation; isolated tests: 42 passed, ~95% statement coverage on statistics only. Step 6 isolated tests: 65 passed, 193/195 statements and 48/48 branches covered for accounting only. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
+- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 completion confirmed, but exact local verification outputs not supplied. Step 6 full repository checks, Python 3.12 compatibility, strict Mypy/Ruff, packaging and CI remain pending. Exact license text not inspected.
 - **Data source:** `yfinance` only. Do not add CoinGecko, Alpaca, CCXT or any other provider unless the scope is explicitly changed later.
 - **User workflow:** Work through one development step at a time, explain what is being built and why, test before progressing, suggest a descriptive Git commit, and update this file after verified milestones.
 
@@ -611,7 +621,9 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 | 2026-11-25 | Phase 0, Step 3 | User confirmed completion of historical market data collection. | User-confirmed; local tests, coverage, live demo, CI and commit hash not independently inspected. |
 | 2026-11-25 | Phase 0, Step 4 | Started validation, canonical schema, explicit alignment and request-addressed Parquet cache; supplied implementation and offline tests. | 15 non-Parquet cases passed with isolated loader stand-ins; 8 Parquet cases, full repo quality checks and actual CI pending. |
 | 2026-11-30 | Phase 0, Step 4 | User indicated readiness for Step 5; Step 4 treated as complete. | Individual local results, CI and commit hash not supplied. |
-| 2026-11-30 | Phase 0, Step 5 | Supplied statistics package, offline tests, synthetic/live demo and methodology notes. | 42 isolated tests passed; 144/151 statements covered; synthetic demo passed. Full local quality checks and CI pending. |
+| 2026-11-30 | Phase 0, Step 5 | Supplied statistics package, offline tests, synthetic/live demo and methodology notes. | 42 isolated tests passed; 144/151 statements covered; synthetic demo passed. Full local quality checks and CI pending at time of delivery. |
+| 2026-12-01 | Phase 0, Step 5 | User confirmed completion and readiness for Step 6. User prefers small reviewable commits staged with explicit paths. | Exact local test results, coverage, CI and commit hashes not supplied. |
+| 2026-12-01 | Phase 0, Step 6 | Supplied single-currency average-cost portfolio ledger, immutable models, position transitions, capital limits, atomic batches, tests, synthetic demo and methodology. | 65 isolated tests passed; 193/195 statements and 48/48 branches covered; demo final equity $10,367. Local Python 3.12, full quality pipeline and CI pending. |
 
 ### How to update this file
 
@@ -647,4 +659,4 @@ Upload the latest `ROADMAP.md` to the new chat (and share the current repository
 
 ---
 
-**Next milestone: complete Phase 0, Step 5 — Mathematical and statistical utilities.**
+**Next milestone: complete Phase 0, Step 6 — Portfolio accounting and position management.**

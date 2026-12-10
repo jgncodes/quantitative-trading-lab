@@ -1,6 +1,7 @@
 """Immutable accounting records and value objects"""
 
 from dataclasses import dataclass
+
 from quantlab.backtesting._validation import (
     finite,
     nonnegative,

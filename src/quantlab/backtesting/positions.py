@@ -8,7 +8,7 @@ def apply_fill(position: Position | None, fill: Fill) -> tuple[Position | None, 
     """Return the new position and realized gross P&L without mutating inputs."""
     if position is None:
         return Position(fill.symbol, fill.quantity, fill.price), 0.0
-    
+
     if position.symbol != fill.symbol:
         raise ValueError("Fill and position symbols must match.")
 
@@ -21,9 +21,7 @@ def apply_fill(position: Position | None, fill: Fill) -> tuple[Position | None, 
         # Normalize weights before multiplying to avoid unnecessary overflow.
         old_weight = abs(old) / abs(new)
         delta_weight = abs(delta) / abs(new)
-        average = (
-            old_weight * position.average_entry_price + delta_weight * fill.price
-        )
+        average = old_weight * position.average_entry_price + delta_weight * fill.price
         return Position(fill.symbol, new, average), 0.0
 
     closed_quantity = min(abs(old), abs(delta))

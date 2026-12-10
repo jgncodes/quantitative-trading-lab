@@ -1,7 +1,9 @@
 """Hand-calculated multi-asset accounting and atomicity tests."""
 
-import pytest
 from dataclasses import FrozenInstanceError
+
+import pytest
+
 from quantlab.backtesting.models import Fill
 from quantlab.backtesting.portfolio import Portfolio, PortfolioConstraintError
 

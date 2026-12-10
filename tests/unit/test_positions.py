@@ -1,7 +1,9 @@
 """Deterministic tests for fills and average-cost position transitions"""
 
-import pytest
 from dataclasses import FrozenInstanceError
+
+import pytest
+
 from quantlab.backtesting.models import Fill, Position
 from quantlab.backtesting.positions import apply_fill
 

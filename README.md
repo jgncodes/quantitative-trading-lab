@@ -257,6 +257,67 @@ See [Statistical Methodology](docs/statistics.md)
 for mathematical conventions, assumptions, missing-data
 handling, and research limitations.
 
+## Portfolio Accounting and Position Management
+
+The shared `quantlab.backtesting` package provides a
+multi-asset portfolio accounting system for simulated
+financial transactions.
+
+### Supported Functionality
+
+- Cash management
+- Long and short positions
+- Fractional quantities
+- Weighted average entry prices
+- Position reductions, closures and reversals
+- Realized and unrealized profit and loss
+- Transaction fee accounting
+- Portfolio equity calculations
+- Gross and net market exposure
+- Configurable gross leverage constraints
+- Atomic multi-asset transactions
+- Immutable trade records and portfolio snapshots
+
+### Example
+
+```python
+from quantlab.backtesting.models import Fill
+from quantlab.backtesting.portfolio import Portfolio
+
+portfolio = Portfolio(initial_cash=10_000)
+
+portfolio.execute_batch(
+    fills=[
+        Fill("A", 25, 100, fee=2),
+        Fill("B", -25, 100, fee=2),
+    ],
+    prices={"A": 100, "B": 100},
+)
+
+snapshot = portfolio.snapshot(
+    prices={"A": 110, "B": 95},
+)
+
+print(snapshot.equity)
+print(snapshot.unrealized_pnl)
+```
+
+### Demonstration
+
+Run the deterministic offline portfolio demonstration:
+
+```bash
+uv run python scripts/portfolio_demo.py
+```
+
+The accounting system is intended for educational
+simulation. It does not model brokerage-specific margin,
+corporate actions, financing, or short borrowing costs.
+
+See [Portfolio Accounting Methodology](docs/portfolio.md)
+for implementation details, mathematical conventions,
+capital constraints, and simulation limitations.
+
 ## Development Roadmap
 
 Development is organized into incremental phases.

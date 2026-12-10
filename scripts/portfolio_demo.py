@@ -1,7 +1,8 @@
 """Offline, hand-worked example of a hypothetical long/short portfolio"""
 
-from quantlab.backtesting.portfolio import Portfolio
 from quantlab.backtesting.models import Fill, PortfolioSnapshot
+from quantlab.backtesting.portfolio import Portfolio
+
 
 def show(label: str, snapshot: PortfolioSnapshot) -> None:
     """Print the accounting state in dollars (example currency)"""
