@@ -1,14 +1,18 @@
 """Input contracts for synchronous daily simulation"""
 
-import pytest
 import numpy as np
 import pandas as pd
+import pytest
+
 from quantlab.backtesting.market import MarketBars
+
 
 @pytest.fixture
 def prices() -> pd.DataFrame:
-    return pd.DataFrame({"A": [100.0, 110.0], "B": [50.0, 51.0]},
-                        index=pd.date_range("2025-01-02", periods=2))
+    return pd.DataFrame(
+        {"A": [100.0, 110.0], "B": [50.0, 51.0]},
+        index=pd.date_range("2025-01-02", periods=2),
+    )
 
 
 def test_inputs_copied(prices: pd.DataFrame) -> None:
@@ -26,7 +30,25 @@ def test_bad_price(prices: pd.DataFrame, bad: float) -> None:
         MarketBars(opens, prices)
 
 
-@pytest.mark.parametrize("kind", ["empty", "duplicate_symbol", "lowercase", "text", "bool", "complex", "unsorted", "duplicate_date", "timezone", "intraday", "nat", "not_datetime", "different_dates", "different_columns"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "empty",
+        "duplicate_symbol",
+        "lowercase",
+        "text",
+        "bool",
+        "complex",
+        "unsorted",
+        "duplicate_date",
+        "timezone",
+        "intraday",
+        "nat",
+        "not_datetime",
+        "different_dates",
+        "different_columns",
+    ],
+)
 def test_bad_matrix(prices: pd.DataFrame, kind: str) -> None:
     frame = prices.copy()
     if kind == "empty":
@@ -63,11 +85,21 @@ def test_bad_matrix(prices: pd.DataFrame, kind: str) -> None:
 
 @pytest.fixture
 def canonical() -> pd.DataFrame:
-    return pd.DataFrame([
-        {"timestamp": date, "symbol": symbol, "asset_class": "equity", "currency": "USD", "open": 100.0, "close": 110.0, "adjusted_close": 80.0}
-        for date in pd.date_range("2025-01-02", periods=2)
-        for symbol in ("A", "B")
-    ])
+    return pd.DataFrame(
+        [
+            {
+                "timestamp": date,
+                "symbol": symbol,
+                "asset_class": "equity",
+                "currency": "USD",
+                "open": 100.0,
+                "close": 110.0,
+                "adjusted_close": 80.0,
+            }
+            for date in pd.date_range("2025-01-02", periods=2)
+            for symbol in ("A", "B")
+        ]
+    )
 
 
 def test_canonical_adapter(canonical: pd.DataFrame) -> None:
@@ -78,7 +110,20 @@ def test_canonical_adapter(canonical: pd.DataFrame) -> None:
     assert bars.closes.index.is_monotonic_increasing
 
 
-@pytest.mark.parametrize("kind", ["missing_bar", "missing_open", "mixed_currency", "unknown_currency", "mixed_calendar", "inconsistent_class", "duplicate", "missing_field", "blank_currency"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "missing_bar",
+        "missing_open",
+        "mixed_currency",
+        "unknown_currency",
+        "mixed_calendar",
+        "inconsistent_class",
+        "duplicate",
+        "missing_field",
+        "blank_currency",
+    ],
+)
 def test_bad_canonical(canonical: pd.DataFrame, kind: str) -> None:
     data = canonical.copy()
     if kind == "missing_bar":

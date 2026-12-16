@@ -1,10 +1,13 @@
 """Dated simulation records"""
 
-import pandas as pd
-from typing import Literal
 from dataclasses import asdict, dataclass
+from typing import Literal
+
+import pandas as pd
+
 from quantlab.backtesting.execution import Order
 from quantlab.backtesting.models import PortfolioSnapshot, Trade
+
 
 @dataclass(frozen=True, slots=True)
 class OrderBatch:
@@ -41,7 +44,7 @@ class BacktestResult:
 
     def equity_frame(self) -> pd.DataFrame:
         """Export close valuations and per-session execution statistics"""
-        
+
         rows = [
             {
                 "timestamp": record.timestamp,

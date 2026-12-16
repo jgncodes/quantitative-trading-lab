@@ -1,10 +1,12 @@
 """Convert absolute target quantities to fills at observed reference prices"""
 
-from dataclasses import dataclass
 from collections.abc import Mapping
+from dataclasses import dataclass
+
+from quantlab.backtesting._validation import finite, positive
 from quantlab.backtesting.costs import TradingCosts
 from quantlab.backtesting.models import Fill, Position
-from quantlab.backtesting._validation import finite, positive
+
 
 @dataclass(frozen=True, slots=True)
 class Order:
@@ -20,13 +22,13 @@ def validate_targets(
     """Require known symbols and finite quantities; omitted means flat."""
     if not isinstance(targets, Mapping):
         raise ValueError("Strategy must return a mapping of targets or None.")
-    
+
     result: dict[str, float] = {}
 
     for symbol, quantity in targets.items():
         if symbol not in symbols:
             raise ValueError(f"Unknown target symbol: {symbol}.")
-        
+
         result[symbol] = finite(quantity, f"target for {symbol}")
 
     return result
@@ -49,9 +51,7 @@ def generate_orders(
     return tuple(orders)
 
 
-def simulate_fill(
-    order: Order, reference_price: float, costs: TradingCosts
-) -> Fill:
+def simulate_fill(order: Order, reference_price: float, costs: TradingCosts) -> Fill:
     """Buys pay more; sells receive less. Commission uses executed notional"""
     reference = positive(reference_price, "reference price")
     direction = 1 if order.quantity > 0 else -1

@@ -1,10 +1,13 @@
 """Minimal causal strategy interface for end-of-session decisions."""
 
-import pandas as pd
-from typing import Protocol
-from dataclasses import dataclass
 from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Protocol
+
+import pandas as pd
+
 from quantlab.backtesting.models import PortfolioSnapshot, Position
+
 
 @dataclass(frozen=True, slots=True)
 class StrategyContext:
