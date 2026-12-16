@@ -318,6 +318,49 @@ See [Portfolio Accounting Methodology](docs/portfolio.md)
 for implementation details, mathematical conventions,
 capital constraints, and simulation limitations.
 
+## Backtesting and Execution Engine
+
+The shared `quantlab.backtesting` package provides a
+chronological, multi-asset historical trading simulator.
+
+### Supported Functionality
+
+- Daily historical market simulation
+- Next-session-open execution
+- Long and short target positions
+- Multi-asset order generation
+- Fixed and percentage-based commissions
+- Adverse execution slippage
+- Atomic multi-asset transactions
+- Capital and leverage constraints
+- Historical portfolio valuation
+- Dated order and trade journals
+- Exposure, turnover and cost tracking
+- Causal strategy contexts
+
+Strategies implement `on_close(context)` and return
+absolute signed target quantities, or `None` to hold.
+
+### Demonstrations
+
+Run the deterministic synthetic demonstrations:
+
+    uv run python scripts/backtest_demo.py
+
+Run the optional historical market demonstration:
+
+    uv run python scripts/backtest_demo.py --live
+
+The historical demonstration uses Yahoo Finance through
+the existing market data and caching infrastructure.
+
+See [Backtesting Methodology](docs/backtesting.md)
+for execution assumptions, strategy interfaces, data
+requirements, mathematical conventions and limitations.
+
+The backtesting engine is intended for educational
+research and is not a live trading platform.
+
 ## Development Roadmap
 
 Development is organized into incremental phases.
