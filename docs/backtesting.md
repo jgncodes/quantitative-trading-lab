@@ -10,9 +10,11 @@ from quantlab.backtesting.engine import BacktestEngine
 from quantlab.backtesting.market import MarketBars
 from quantlab.strategies.base import StrategyContext
 
+
 class BuyAndHold:
     def on_close(self, context: StrategyContext) -> dict[str, float] | None:
         return {"AAPL": 10.0} if len(context.closes) == 1 else None
+
 
 # canonical_data is the output of quantlab.data.get_market_data(...)
 bars = MarketBars.from_market_data(canonical_data)
