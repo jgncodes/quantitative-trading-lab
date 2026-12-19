@@ -1,4 +1,4 @@
-"""Strictly aligned return comparison against a benchmark."""
+"""Strictly aligned return comparison against a benchmark"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from quantlab.metrics.performance import cumulative_return, periodic_returns
 
 @dataclass(frozen=True, slots=True)
 class BenchmarkMetrics:
-    """Return difference, market beta and arithmetic annualized CAPM alpha."""
+    """Return difference, market beta and arithmetic annualized CAPM alpha"""
 
     benchmark_return: float
     excess_total_return: float

@@ -1,4 +1,4 @@
-"""Exact alignment and hand-calculated benchmark relationships."""
+"""Exact alignment and hand-calculated benchmark relationships"""
 
 import pandas as pd
 import pytest
