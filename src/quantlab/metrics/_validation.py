@@ -1,11 +1,14 @@
 """Common numerical and chronological input contracts"""
 
+from __future__ import annotations
+
+from math import expm1, log1p
+from typing import Any
+
 import numpy as np
 import pandas as pd
-from typing import Any
-from math import expm1, log1p
-from __future__ import annotations
 from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
+
 
 def values(series: pd.Series[Any]) -> np.ndarray[Any, np.dtype[np.float64]]:
     """Accept a nonempty, finite, real, uniquely indexed ordered series."""

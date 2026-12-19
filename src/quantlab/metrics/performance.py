@@ -1,10 +1,12 @@
 """Return and risk-adjusted performance metrics (decimal units)"""
 
+from __future__ import annotations
+
+from math import expm1, log, sqrt
+from typing import Any
+
 import numpy as np
 import pandas as pd
-from typing import Any
-from math import expm1, log, sqrt
-from __future__ import annotations
 
 from quantlab.metrics._validation import (
     equity_values,
@@ -12,6 +14,7 @@ from quantlab.metrics._validation import (
     periodic_rate,
     values,
 )
+
 
 def cumulative_return(equity: pd.Series[Any]) -> float:
     """Final equity divided by starting equity, minus one."""
@@ -43,7 +46,9 @@ def annualized_return(equity: pd.Series[Any], periods_per_year: int) -> float | 
     return expm1((log(float(x[-1])) - log(float(x[0]))) * n / (len(x) - 1))
 
 
-def annualized_volatility(returns: pd.Series[Any], periods_per_year: int) -> float | None:
+def annualized_volatility(
+    returns: pd.Series[Any], periods_per_year: int
+) -> float | None:
     """Sample standard deviation times square root of periods per year."""
     n = frequency(periods_per_year)
     x = values(returns)
