@@ -78,7 +78,9 @@ def summarize_backtest(
     )
     initial, final = float(equity.iloc[0]), float(equity.iloc[-1])
     if not isclose(initial, result.initial_cash, rel_tol=1e-12, abs_tol=1e-12):
-        raise ValueError("First close equity must equal initial cash under Step 7 timing.")
+        raise ValueError(
+            "First close equity must equal initial cash under Step 7 timing."
+        )
     total = cumulative_return(equity)
     insolvent = bool((equity <= 0).any())
     vol = sharpe = sortino = var = cvar = None
@@ -91,7 +93,8 @@ def summarize_backtest(
         cvar = conditional_value_at_risk(returns, level)
     benchmark = (
         compare_benchmark(equity, benchmark_equity, n, annual_risk_free_rate)
-        if benchmark_equity is not None else None
+        if benchmark_equity is not None
+        else None
     )
     return PerformanceSummary(
         periods_per_year=n,

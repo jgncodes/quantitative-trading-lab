@@ -58,7 +58,8 @@ def trade_metrics(result: BacktestResult) -> TradingMetrics:
     slippage = fsum(record.slippage for record in result.history)
     turnover_values = [record.turnover for record in result.history]
     turnover = (
-        None if any(value is None for value in turnover_values)
+        None
+        if any(value is None for value in turnover_values)
         else fsum(value for value in turnover_values if value is not None)
     )
     final = result.history[-1].snapshot
