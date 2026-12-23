@@ -9,12 +9,12 @@
 | Language | Python 3.12 |
 | Market data provider | `yfinance` only |
 | Current phase | Phase 0 — Core infrastructure |
-| Current step | Step 7 — Backtesting and execution engine |
-| Phase 0 progress | 6/10 steps complete (Steps 4 and 6 inferred from readiness to advance) |
+| Current step | Step 8 — Performance and risk metrics |
+| Phase 0 progress | 7/10 steps complete (Steps 4, 6 and 7 inferred from readiness to advance) |
 | First strategy project | Project 01 — Pairs Trading |
-| Last updated | 2026-12-09 |
+| Last updated | 2026-12-16 |
 
-Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is complete per the user’s confirmation on 2026-12-01; individual local results and commit hashes were not supplied. Step 6 is treated as complete based on the user’s readiness to advance on 2026-12-09; exact local verification was not supplied. Step 7 is in progress. See the development log for evidence and remaining uncertainties.
+Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is complete per the user’s confirmation on 2026-12-01; individual local results and commit hashes were not supplied. Step 6 is treated as complete based on the user’s readiness to advance on 2026-12-09; exact local verification was not supplied. Step 7 is treated as complete based on the user’s readiness to advance on 2026-12-16; exact local verification was not supplied. Step 8 is in progress. See the development log for evidence and remaining uncertainties.
 
 ## 1. Project vision
 
@@ -112,7 +112,9 @@ quantitative-trading-lab/
 │       ├── metrics/
 │       │   ├── performance.py
 │       │   ├── risk.py
-│       │   └── trading.py
+│       │   ├── trading.py
+│       │   ├── benchmark.py
+│       │   └── summary.py
 │       ├── strategies/
 │       │   └── base.py
 │       └── visualization/
@@ -162,8 +164,8 @@ Only the data layer should directly call `yfinance`. Strategies receive standard
 | 4 | Data validation, preprocessing and caching | Complete (user progression) | 2–3 hours |
 | 5 | Mathematical and statistical utilities | Complete (user confirmation) | 2–4 hours |
 | 6 | Portfolio accounting and position management | Complete (user progression) | 3–5 hours |
-| 7 | Backtesting and execution engine | In progress | 4–8 hours |
-| 8 | Performance and risk metrics | Not started | 3–5 hours |
+| 7 | Backtesting and execution engine | Complete (user progression) | 4–8 hours |
+| 8 | Performance and risk metrics | In progress | 3–5 hours |
 | 9 | Visualization and reporting | Not started | 2–4 hours |
 | 10 | End-to-end validation and documentation | Not started | 2–3 hours |
 
@@ -330,7 +332,7 @@ Suggested commit: `feat: implement multi-asset portfolio accounting`
 - [ ] Test look-ahead prevention, execution timing, missing bars, costs and accounting consistency.
 - [ ] Define how positions are valued when an instrument is closed or a bar is missing; do not simulate trades at nonexistent prices.
 
-Implementation supplied as `phase0_step7.zip` (Step 7 in progress):
+Implementation supplied as `phase0_step7.zip` (Step 7 treated as complete on 2026-12-16; original local verification results not supplied):
 
 - New files: `src/quantlab/backtesting/{market,costs,execution,results,engine}.py`, `src/quantlab/strategies/{__init__,base}.py`, `tests/unit/{test_backtest_market,test_execution,test_backtest_engine}.py`, `scripts/backtest_demo.py`, `docs/backtesting.md`. No Step 6 ledger changes, new dependencies, lockfile changes, or CI workflow changes. The package uses the actual supplied Step 6 `Portfolio`, `Fill` and `PortfolioConstraintError`.
 - `MarketBars(opens, closes)` requires complete same-session matrices with identical ordered symbols and session indices; positive finite prices, unique normalized symbols, timezone-naive sorted daily session labels. `MarketBars.from_market_data(data)` adapts Step 4 canonical data using reported `open`/`close`, explicit common currency and either equities/ETFs or crypto-only asset classes. Reject incomplete/asynchronous bars; no implicit intersection, forward filling, stale marks, or missing-price execution. Whole sessions omitted by all instruments cannot be detected; caller must ensure coverage and compatible market times. Mixed-market execution deferred.
@@ -355,6 +357,17 @@ Suggested commit: `feat: implement historical backtesting and execution engine`
 - [ ] Support explicit annualization frequencies and risk-free-rate assumptions.
 - [ ] Define behavior for no trades, zero variance, zero drawdown and insufficient observations.
 - [ ] Compare results against deterministic examples.
+
+Implementation supplied as `phase0_step8.zip` (Step 8 in progress):
+
+- New files: `src/quantlab/metrics/{__init__,_validation,performance,risk,benchmark,trading,summary}.py`, `tests/unit/{test_performance_metrics,test_risk_metrics,test_benchmark_metrics,test_backtest_metrics}.py`, `scripts/metrics_demo.py`, and `docs/metrics.md`. No existing modules, dependencies, lockfile, or CI workflow changes. Uses the actual supplied Step 7 `BacktestResult` and Step 6 journal.
+- `summarize_backtest(result, periods_per_year=252, annual_risk_free_rate=0.0, confidence=0.95, benchmark_equity=None)` returns an immutable `PerformanceSummary` with nested trading and optional benchmark metrics. `dataclasses.asdict` enables JSON serialization. No trades, downloads, plots, or report files are generated by the metrics package. Step 9 will handle artifact generation.
+- Equity path starts at the first close, which equals initial cash under next-open execution. Periodic returns exclude a fictitious first interval; CAGR uses observed intervals (not elapsed calendar time); annualization factor is required. Volatility uses sample standard deviation, Sharpe arithmetic excess return and Sortino downside RMS across all periods, both with explicit effective annual risk-free assumption (default zero). Risk ratios require at least two returns; CAGR requires one. Undefined metrics return `None`. Nonpositive close equity triggers insolvency flag, suppresses CAGR and return-based risk metrics, but preserves total return, terminal P&L and drawdown. No silent imputation or date intersection.
+- Drawdown series is nonpositive; maximum drawdown is a positive magnitude and can exceed 100% after insolvency. Calmar uses same-sample CAGR / maximum drawdown. Historical one-period loss VaR uses inverse empirical CDF; CVaR uses worst tail probability mass with fractional boundary weighting. Both use loss sign (negative possible for all gains). Short samples are inadequate for reliable tail inference or annualized performance.
+- Benchmark comparison requires identical valuation dates, consistent execution/cost assumptions, price/dividend basis and currency. Excess total return is a percentage-point difference; alpha is the annualized arithmetic single-factor excess-return intercept and beta is covariance / benchmark variance. Undefined for zero benchmark variance, insufficient observations or strategy insolvency. No implicit benchmark acquisition.
+- Trading metrics count accepted fills and closing-fill events (partial close, reversal or full closure), not whole round trips or pair-level trades. Breakeven closures count in win-rate denominator. Gross realized P&L uses execution prices, excluding commissions; profit factor undefined with no gross losses. Commission and slippage are separately tracked; slippage is already embedded in fills, commissions already deducted from equity. No double deduction. Cumulative turnover sums session ratios; undefined if any session ratio is undefined. Rejected and expired batches counted separately.
+- Isolated Linux Python 3.13.5, Pandas 2.2.3, NumPy 2.3.5, Statsmodels 0.14.6: 55 new tests passed and 221 combined Step 5–8 tests passed; 252/253 metric-package statements and 58/60 branches covered (99% combined rounded). Actual supplied Step 5–7 archives used. Offline demo: pair final equity $10,367, gross realized $375, fees $8, net P&L $367; fixed-quantity baseline return 6.23%, pair return 3.67%. Only three return intervals; illustrative accounting check, not evidence of performance.
+- Local verification: extract ZIP, run `uv run pytest tests/unit/test_performance_metrics.py tests/unit/test_risk_metrics.py tests/unit/test_benchmark_metrics.py tests/unit/test_backtest_metrics.py -v`, `uv run python scripts/metrics_demo.py`, and `./scripts/check.ps1`. Full local checkout, Steps 1–4 tests, Python 3.12, strict Mypy/Ruff, package build and CI remain unverified (Ruff/Mypy/PyArrow/yfinance unavailable in isolated environment). Update README from docs and roadmap only after local checks. Small commits: (1) package marker + validation + performance + tests; (2) risk + tests; (3) benchmark + tests; (4) trading + summary + integration tests; (5) demo; (6) docs/README/ROADMAP. Review explicit staged paths. No additional dependencies or data providers.
 
 **Acceptance:** metrics are reproducible, use consistent units and conventions and do not silently produce misleading values for undefined cases. Prioritize core return/risk metrics before optional advanced metrics.
 
@@ -603,7 +616,7 @@ CI should use locked dependencies, run applicable quality checks and produce a c
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
-| 0 | Core infrastructure | In progress (5/10) |
+| 0 | Core infrastructure | In progress (7/10) |
 | 1 | Traditional statistical trading projects | Planned |
 | 2 | Advanced statistical and stochastic models | Planned |
 | 3 | Portfolio optimization and arbitrage | Planned; some methods deferred for data limitations |
@@ -617,12 +630,12 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 
 ### Current checkpoint
 
-- **Last completed step:** Phase 0, Step 6 — Portfolio accounting and position management (treated as complete based on readiness to advance on 2026-12-09; exact local test/CI results not supplied).
+- **Last completed step:** Phase 0, Step 7 — Backtesting and execution engine (treated as complete based on readiness to advance on 2026-12-16; exact local test/CI results not supplied).
 - **Current phase:** Phase 0 — Core infrastructure.
-- **Next action:** Step 7 — Backtesting and execution engine. Extract `phase0_step7.zip`, review modules and stage in dependency order, run new tests and offline demo, run `scripts/check.ps1`, update README and roadmap, commit and verify CI. Advance to Step 8 only after verification.
+- **Next action:** Step 8 — Performance and risk metrics. Extract `phase0_step8.zip`, review the six commit groups, run the 55 new tests, offline metrics demo and `scripts/check.ps1`, update README and ROADMAP, commit and verify CI. Advance to Step 9 only after verification.
 - **Repository state:** Windows local checkout, branch `main` observed; `quantlab` editable installation and package build successful. Remote URL and final Step 1 commit hash not supplied.
-- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 complete per user confirmation; isolated tests: 42 passed, ~95% statement coverage on statistics only. Step 6 treated as complete based on progression; isolated tests: 65 passed, 193/195 statements and 48/48 branches covered. Step 7 isolated tests: 59 passed, 203/203 statements and 56/56 branches covered for six new modules; 166 combined Step 5–7 tests passed. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
-- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 completion confirmed, but exact local verification outputs not supplied. Step 6 local results not supplied. Step 7 full repository checks, Python 3.12 compatibility, strict Mypy/Ruff, packaging, optional live demo and CI remain pending. Exact license text not inspected.
+- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 complete per user confirmation; isolated tests: 42 passed, ~95% statement coverage on statistics only. Step 6 treated as complete based on progression; isolated tests: 65 passed, 193/195 statements and 48/48 branches covered. Step 7 isolated tests: 59 passed, 203/203 statements and 56/56 branches covered for six new modules; 166 combined Step 5–7 tests passed. Step 8 isolated tests: 55 new and 221 combined Step 5–8 passed; metric package 252/253 statements and 58/60 branches covered. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
+- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 completion confirmed, but exact local verification outputs not supplied. Step 6 local results not supplied. Step 7 local verification not supplied; Step 8 full repository checks, Python 3.12 compatibility, strict Mypy/Ruff, packaging and CI remain pending. Exact license text not inspected.
 - **Data source:** `yfinance` only. Do not add CoinGecko, Alpaca, CCXT or any other provider unless the scope is explicitly changed later.
 - **User workflow:** Work through one development step at a time, explain what is being built and why, test before progressing, suggest a descriptive Git commit, and update this file after verified milestones.
 
@@ -643,6 +656,8 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 
 | 2026-12-09 | Phase 0, Step 6 | User indicated readiness to implement Step 7; Step 6 treated as complete. | Exact local verification and commit hashes not supplied. |
 | 2026-12-09 | Phase 0, Step 7 | Supplied next-open backtesting engine, strict synchronized market bars, signed target strategy protocol, execution costs, dated records, tests and offline demo. | 59 new tests passed; 203/203 statements and 56/56 branches covered; 166 combined Step 5–7 tests passed; both synthetic demos reconciled. Local full pipeline and CI pending. |
+| 2026-12-16 | Phase 0, Step 7 | User indicated readiness for Step 8; Step 7 treated as complete. | Exact local verification and commit hashes not supplied. |
+| 2026-12-16 | Phase 0, Step 8 | Supplied performance, risk, benchmark and closing-fill metrics, structured summary, tests, demo and methodology. | 55 new tests and 221 combined Step 5–8 tests passed; 252/253 statements and 58/60 branches covered for new metrics package. Offline demo reconciled. Local checks and CI pending. |
 
 ### How to update this file
 
@@ -678,4 +693,4 @@ Upload the latest `ROADMAP.md` to the new chat (and share the current repository
 
 ---
 
-**Next milestone: complete Phase 0, Step 7 — Backtesting and execution engine.**
+**Next milestone: complete Phase 0, Step 8 — Performance and risk metrics.**

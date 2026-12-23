@@ -361,6 +361,62 @@ requirements, mathematical conventions and limitations.
 The backtesting engine is intended for educational
 research and is not a live trading platform.
 
+## Performance and Risk Metrics
+
+The shared `quantlab.metrics` package provides standardized
+evaluation of historical trading simulations.
+
+### Supported Metrics
+
+- Cumulative and annualized returns
+- Annualized volatility
+- Sharpe and Sortino ratios
+- Drawdown series and maximum drawdown
+- Calmar ratio
+- Historical Value at Risk (VaR)
+- Conditional Value at Risk (CVaR)
+- Benchmark comparison
+- Alpha and beta
+- Closing-fill win rate and profit factor
+- Transaction costs and portfolio turnover
+- Realized and unrealized profit and loss
+
+### Example
+
+```python
+from quantlab.metrics.summary import summarize_backtest
+
+summary = summarize_backtest(
+    result,
+    periods_per_year=252,
+    annual_risk_free_rate=0.0,
+    confidence=0.95,
+)
+
+print(summary.cumulative_return)
+print(summary.sharpe_ratio)
+print(summary.maximum_drawdown)
+```
+
+### Demonstration
+
+Run the deterministic performance evaluation example:
+
+```bash
+uv run python scripts/metrics_demo.py
+```
+
+The evaluation module explicitly handles undefined metrics,
+insufficient observations, insolvency, and mismatched
+benchmark data.
+
+Trading costs already reflected in portfolio equity are
+not deducted again.
+
+See [Performance and Risk Methodology](docs/metrics.md)
+for mathematical definitions, evaluation conventions,
+assumptions, and limitations.
+
 ## Development Roadmap
 
 Development is organized into incremental phases.
