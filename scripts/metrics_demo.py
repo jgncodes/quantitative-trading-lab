@@ -36,11 +36,11 @@ class BuyAndHold:
 def main() -> None:
     dates = pd.date_range("2025-01-02", periods=4, freq="B")
     opens = pd.DataFrame(
-        {"A": [90., 100., 110., 120.], "B": [110., 100., 95., 90.]},
+        {"A": [90.0, 100.0, 110.0, 120.0], "B": [110.0, 100.0, 95.0, 90.0]},
         index=dates,
     )
     closes = pd.DataFrame(
-        {"A": [95., 105., 115., 125.], "B": [105., 98., 93., 85.]},
+        {"A": [95.0, 105.0, 115.0, 125.0], "B": [105.0, 98.0, 93.0, 85.0]},
         index=dates,
     )
     bars = MarketBars(opens, closes)
