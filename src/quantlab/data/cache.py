@@ -99,6 +99,7 @@ def get_market_data(
             if len(frame) != metadata["rows"]:
                 raise ValueError("Cache row count mismatch.")
             _validate_request_data(frame, items, start_date, end_date)
+            frame["timestamp"] = frame["timestamp"].astype("datetime64[ns]")
             return frame
         except Exception as exc:
             raise CacheError(

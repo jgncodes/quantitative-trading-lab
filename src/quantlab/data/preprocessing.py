@@ -34,7 +34,10 @@ def normalize_market_data(
         )
         if dates.hasnans or not dates.equals(dates.normalize()):
             raise DataValidationError("Daily data must use midnight session labels.")
-        normalized = pd.DataFrame({"timestamp": dates}, index=range(len(frame)))
+        normalized = pd.DataFrame(
+            {"timestamp": dates.astype("datetime64[ns]")},
+            index=range(len(frame)),
+        )
         renamed = frame.rename(columns=YAHOO_COLUMNS)
         for column in NUMERIC_COLUMNS:
             if column not in renamed.columns:

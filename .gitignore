@@ -58,3 +58,6 @@ desktop.ini
 
 # Pytest temporary files
 .pytest-tmp/
+
+# Generated backtest reports
+/results/
