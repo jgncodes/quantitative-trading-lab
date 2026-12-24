@@ -1,441 +1,204 @@
 # Quantitative Trading Lab
 
-A quantitative finance research laboratory focused on the
-implementation, evaluation, and comparison of algorithmic
-trading strategies using historical financial market data.
+Quantitative Trading Lab is a Python 3.12 research framework for developing, backtesting, and evaluating quantitative trading strategies using daily historical stock, ETF, and cryptocurrency data from Yahoo Finance. The shared `quantlab` package integrates data acquisition and caching, statistical analysis, portfolio accounting, next-open execution simulation, risk metrics, and reproducible research reports.
 
-## Overview
+The goal is to investigate how quantitative strategies work, measure their performance under explicit assumptions, and understand why they fail as well as why they succeed. This repository is for historical research and learning, not automated real-money execution.
 
-This repository is an educational software engineering and
-quantitative finance project exploring:
+## Features and research capabilities
 
-- Statistical arbitrage
-- Mean reversion
-- Momentum trading
-- Stochastic processes
-- Portfolio optimization
-- Risk management
-- Machine learning
-- Deep learning
-- Reinforcement learning
+| Component | Capabilities |
+| --- | --- |
+| Market data | Daily historical equities, ETFs, and cryptocurrency observations through `yfinance`; validated OHLC and separate adjusted-close fields |
+| Data engineering | Canonical long-form schema, normalized daily timestamps, explicit calendar alignment, request-addressed Parquet cache and SHA-256 integrity checks |
+| Statistics | Simple/log returns, rolling mean and volatility, Z-scores, correlation, covariance, ADF and Engle–Granger cointegration tests |
+| Portfolio accounting | Multi-asset signed long/short quantities, cash, average-cost positions, realized/unrealized P&L, equity, exposure and simplified capital constraints |
+| Backtesting | Close-based strategy decisions, next observed open execution, atomic order batches, commissions and adverse slippage |
+| Evaluation | Cumulative/annualized returns, volatility, Sharpe, Sortino, Calmar, drawdown, VaR/CVaR, benchmark comparison and journal-derived trade statistics |
+| Reporting | JSON metrics and experiment metadata, CSV equity/trades/positions, headless PNG charts |
+| Quality assurance | Deterministic unit and integration tests, strict type checking, formatting, coverage, locked dependencies and CI configuration |
 
-Each research project is implemented independently while
-sharing a common quantitative research infrastructure.
+## Architecture
 
-## Objectives
+```mermaid
+flowchart TD
+    A[Yahoo Finance] --> B[Data loader]
+    B --> C[Normalization and validation]
+    C --> D[Parquet cache]
+    D --> E[Statistical research]
+    D --> F[MarketBars]
+    E --> G[Strategy]
+    F --> H[Backtest engine]
+    G --> H
+    H --> I[Portfolio and execution journal]
+    I --> J[Performance metrics]
+    I --> K[Trade and position exports]
+    J --> L[Research report]
+    K --> L
+```
 
-- Understand the mathematical foundations of quantitative trading.
-- Implement strategies using historical market data.
-- Develop reproducible backtesting experiments.
-- Evaluate strategies using standardized performance metrics.
-- Investigate market inefficiencies and strategy limitations.
-- Maintain professional software engineering standards.
+Only the data layer retrieves market data. The engine consumes standardized daily bars, passes observed close history to strategies, and processes signed target quantities at the next available supplied open. Statistics, reporting and strategies reuse the shared package rather than duplicating the accounting or execution engine.
 
-## Technology Stack
+## Repository structure
+
+```text
+quantitative-trading-lab/
+├── src/quantlab/
+│   ├── data/             # Download, validation, normalization and cache
+│   ├── statistics/       # Time-series and econometric utilities
+│   ├── backtesting/      # Execution, accounting, market bars and results
+│   ├── strategies/       # Strategy protocol
+│   ├── metrics/          # Performance, risk and benchmark metrics
+│   └── visualization/    # Exports, plots and reports
+├── projects/              # Independent research projects
+├── tests/
+│   ├── unit/              # Individual component tests
+│   └── integration/       # End-to-end tests
+├── scripts/               # Demos, historical smoke test and local checks
+├── docs/                  # Methodology and implementation documentation
+├── data/cache/            # Local cached data (generated)
+├── results/               # Local research reports (generated)
+├── pyproject.toml
+├── uv.lock
+├── README.md
+└── ROADMAP.md
+```
+
+## Technology
 
 - Python 3.12
-- uv
-- Hatchling
+- uv for environment and dependency management
+- NumPy and Pandas for numerical and time-series analysis
+- SciPy and Statsmodels for statistics
+- yfinance for market data
+- PyArrow / Parquet for local data storage
+- Matplotlib for visualization
+- Pytest, pytest-cov, Ruff, Mypy and GitHub Actions for engineering quality
 
-Additional numerical, statistical, and market data
-dependencies will be introduced incrementally.
+## Getting started
 
-Yahoo Finance, through yfinance, is the planned initial
-market data source.
-
-## Installation
-
-Install uv by following the official documentation:
-
-https://docs.astral.sh/uv/getting-started/installation/
-
-From the repository root, run:
-
-```bash
-uv python install 3.12
-uv sync --locked
-```
-
-Verify the installation:
-
-```bash
-uv run python -c "import quantlab; print('Installation successful')"
-```
-
-## Development
-
-Install the project and development dependencies:
-
-```bash
-uv sync --locked
-```
-
-### Run Tests
-
-```bash
-uv run pytest
-```
-
-### Code Coverage
-
-```bash
-uv run pytest --cov=quantlab --cov-report=term-missing
-```
-
-Generate an HTML coverage report:
-
-```bash
-uv run pytest --cov=quantlab --cov-report=html
-```
-
-The report is generated at `htmlcov/index.html`.
-
-### Linting and Formatting
-
-```bash
-uv run ruff check .
-uv run ruff format --check .
-```
-
-Automatically fix supported linting issues and format code:
-
-```bash
-uv run ruff check . --fix
-uv run ruff format .
-```
-
-### Static Type Checking
-
-```bash
-uv run mypy src
-```
-
-### Run All Quality Checks (Windows)
+Install Python 3.12 and [uv](https://docs.astral.sh/uv/). Clone or download the repository, open a terminal at its root, and install the locked dependencies:
 
 ```powershell
-.\scripts\check.ps1
+uv sync --locked --python 3.12
+uv run --locked python --version
+uv run --locked python -c "import quantlab; print(quantlab.__file__)"
 ```
 
-### Continuous Integration
+Run the full automated test suite:
 
-GitHub Actions runs automated tests, coverage reporting,
-linting, formatting, static type checking, and package
-build verification on Windows and Linux.
-
-Automated tests use deterministic data and do not require
-live market data services or API credentials.
-
-## Repository Structure
-
-- `src/quantlab/`: Shared research infrastructure.
-- `projects/`: Individual quantitative finance experiments.
-- `tests/`: Automated tests.
-- `data/`: Local market data storage.
-- `configs/`: Experiment configurations.
-- `docs/`: Technical documentation.
-
-## Historical Market Data
-
-The shared `quantlab.data` module provides historical
-market data collection through Yahoo Finance using
-the `yfinance` library.
-
-### Supported Instruments
-
-- Stocks
-- Exchange-traded funds (ETFs)
-- Cryptocurrencies
-- Other compatible Yahoo Finance instruments
-
-### Example
-
-<!-- ```python
-from quantlab.data import load_historical_data
-
-data = load_historical_data(
-    tickers=["AAPL", "SPY", "BTC-USD"],
-    start_date="2020-01-01",
-    end_date="2026-01-01",
-)
-
-print(data["AAPL"].head())
-``` -->
-
-The loader returns one Pandas DataFrame per ticker.
-
-### Data Conventions
-
-- Daily historical observations.
-- Inclusive start dates and exclusive end dates.
-- Automatic OHLC price adjustment disabled.
-- Separate adjusted closing prices when available.
-- Missing prices are not forward-filled.
-- Individual asset trading calendars are preserved.
-- Failed or incomplete ticker downloads raise explicit errors.
-
-### Demonstration
-
-Run the historical market data demonstration:
-
-```bash
-uv run python scripts/download_demo.py
+```powershell
+uv run --locked pytest
 ```
 
-This demonstration requires an internet connection.
+The automated suite uses deterministic or mocked input rather than live Yahoo Finance requests.
 
-Automated tests use mocked Yahoo Finance responses
-and do not require network access.
+## Generate an example research report
 
-Historical market data is intended for educational
-research and is not guaranteed to be complete or accurate.
+Run the offline demonstration without downloading market data:
 
-## Mathematical and Statistical Utilities
-
-The shared `quantlab.statistics` package provides
-reusable mathematical and econometric functionality
-for quantitative financial research.
-
-### Supported Functionality
-
-- Simple and logarithmic returns
-- Rolling means and standard deviations
-- Rolling Z-scores
-- Pearson correlation matrices
-- Covariance matrices
-- Annualized and rolling volatility
-- Augmented Dickey-Fuller tests
-- Engle-Granger cointegration tests
-
-### Example
-
-```python
-from quantlab.data import (
-    Instrument,
-    get_market_data,
-    align_prices,
-)
-
-from quantlab.statistics import (
-    simple_returns,
-    correlation_matrix,
-    cointegration_test,
-)
-
-instruments = [
-    Instrument("KO", "equity", "USD"),
-    Instrument("PEP", "equity", "USD"),
-]
-
-data = get_market_data(
-    instruments,
-    start_date="2020-01-01",
-    end_date="2026-01-01",
-)
-
-prices = align_prices(data)
-returns = simple_returns(prices)
-
-print(correlation_matrix(returns))
-print(cointegration_test(prices["KO"], prices["PEP"]))
+```powershell
+uv run --locked python scripts/report_demo.py --output-dir results/example
 ```
 
-### Statistical Demonstration
+It simulates a scheduled long/short position and a fixed-quantity buy-and-hold benchmark using synthetic prices. It demonstrates accounting, evaluation and reporting; it does not establish a trading edge.
 
-Run the deterministic synthetic demonstration:
+Each run produces a new directory:
 
-```bash
-uv run python scripts/statistics_demo.py
+```text
+results/example/
+├── metrics.json
+├── metadata.json
+├── equity.csv
+├── trades.csv
+├── positions.csv
+└── figures/
+    ├── equity.png
+    ├── drawdown.png
+    ├── returns.png
+    └── positions.png
 ```
 
-Run the demonstration using historical market data:
+The metadata records experiment parameters, data provenance, modeling assumptions and software versions. Reports use a headless plotting backend and can be generated without opening interactive chart windows.
 
-```bash
-uv run python scripts/statistics_demo.py --live
+Output directories must be new. Choose a different name for each subsequent run to avoid overwriting previous results.
+
+## Test with historical market data
+
+The manual historical smoke test downloads a small equity and cryptocurrency sample, validates/cache-round-trips the data, runs a fixed-quantity buy-and-hold simulation and generates separate reports.
+
+```powershell
+uv run --locked python scripts/phase0_live_smoke.py --live --output-dir results/historical_smoke
 ```
 
-See [Statistical Methodology](docs/statistics.md)
-for mathematical conventions, assumptions, missing-data
-handling, and research limitations.
+The default cases are AAPL and BTC-USD over the requested interval from 2025-01-02 (inclusive) to 2025-02-01 (exclusive). They are simulated independently because their trading calendars differ. Equity and crypto examples use 252 and 365 daily periods per year respectively.
 
-## Portfolio Accounting and Position Management
+The explicit `--live` flag allows network access; the historical smoke run is not part of automated CI. Provider connectivity, data availability and returned observations may vary. If rerunning, choose a fresh output directory. Do not substitute fabricated data for a failed historical retrieval.
 
-The shared `quantlab.backtesting` package provides a
-multi-asset portfolio accounting system for simulated
-financial transactions.
+## Engineering checks
 
-### Supported Functionality
+On Windows, run the repository's existing PowerShell quality-check script:
 
-- Cash management
-- Long and short positions
-- Fractional quantities
-- Weighted average entry prices
-- Position reductions, closures and reversals
-- Realized and unrealized profit and loss
-- Transaction fee accounting
-- Portfolio equity calculations
-- Gross and net market exposure
-- Configurable gross leverage constraints
-- Atomic multi-asset transactions
-- Immutable trade records and portfolio snapshots
-
-### Example
-
-```python
-from quantlab.backtesting.models import Fill
-from quantlab.backtesting.portfolio import Portfolio
-
-portfolio = Portfolio(initial_cash=10_000)
-
-portfolio.execute_batch(
-    fills=[
-        Fill("A", 25, 100, fee=2),
-        Fill("B", -25, 100, fee=2),
-    ],
-    prices={"A": 100, "B": 100},
-)
-
-snapshot = portfolio.snapshot(
-    prices={"A": 110, "B": 95},
-)
-
-print(snapshot.equity)
-print(snapshot.unrealized_pnl)
+```powershell
+./scripts/check.ps1
 ```
 
-### Demonstration
+Alternatively, run the individual checks:
 
-Run the deterministic offline portfolio demonstration:
-
-```bash
-uv run python scripts/portfolio_demo.py
+```powershell
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy src
+uv run --locked pytest --cov=quantlab --cov-report=term-missing --cov-report=html --cov-report=xml
+uv build
 ```
 
-The accounting system is intended for educational
-simulation. It does not model brokerage-specific margin,
-corporate actions, financing, or short borrowing costs.
+Run only the integration suite with:
 
-See [Portfolio Accounting Methodology](docs/portfolio.md)
-for implementation details, mathematical conventions,
-capital constraints, and simulation limitations.
-
-## Backtesting and Execution Engine
-
-The shared `quantlab.backtesting` package provides a
-chronological, multi-asset historical trading simulator.
-
-### Supported Functionality
-
-- Daily historical market simulation
-- Next-session-open execution
-- Long and short target positions
-- Multi-asset order generation
-- Fixed and percentage-based commissions
-- Adverse execution slippage
-- Atomic multi-asset transactions
-- Capital and leverage constraints
-- Historical portfolio valuation
-- Dated order and trade journals
-- Exposure, turnover and cost tracking
-- Causal strategy contexts
-
-Strategies implement `on_close(context)` and return
-absolute signed target quantities, or `None` to hold.
-
-### Demonstrations
-
-Run the deterministic synthetic demonstrations:
-
-    uv run python scripts/backtest_demo.py
-
-Run the optional historical market demonstration:
-
-    uv run python scripts/backtest_demo.py --live
-
-The historical demonstration uses Yahoo Finance through
-the existing market data and caching infrastructure.
-
-See [Backtesting Methodology](docs/backtesting.md)
-for execution assumptions, strategy interfaces, data
-requirements, mathematical conventions and limitations.
-
-The backtesting engine is intended for educational
-research and is not a live trading platform.
-
-## Performance and Risk Metrics
-
-The shared `quantlab.metrics` package provides standardized
-evaluation of historical trading simulations.
-
-### Supported Metrics
-
-- Cumulative and annualized returns
-- Annualized volatility
-- Sharpe and Sortino ratios
-- Drawdown series and maximum drawdown
-- Calmar ratio
-- Historical Value at Risk (VaR)
-- Conditional Value at Risk (CVaR)
-- Benchmark comparison
-- Alpha and beta
-- Closing-fill win rate and profit factor
-- Transaction costs and portfolio turnover
-- Realized and unrealized profit and loss
-
-### Example
-
-```python
-from quantlab.metrics.summary import summarize_backtest
-
-summary = summarize_backtest(
-    result,
-    periods_per_year=252,
-    annual_risk_free_rate=0.0,
-    confidence=0.95,
-)
-
-print(summary.cumulative_return)
-print(summary.sharpe_ratio)
-print(summary.maximum_drawdown)
+```powershell
+uv run --locked pytest tests/integration/test_phase0_pipeline.py -v
 ```
 
-### Demonstration
+Integration tests exercise cache integrity, timestamp precision, causal statistics, execution timing, accounting, benchmark comparison, report artifacts, missing sessions and mixed-calendar rejection. The separate historical smoke script is also tested using mocked data.
 
-Run the deterministic performance evaluation example:
+See the [validation guide](docs/phase0_validation.md) and [completion record](docs/phase0_completion.md) for verification procedures and recorded results. No repository-wide coverage value or CI passing status is asserted here without corresponding evidence.
 
-```bash
-uv run python scripts/metrics_demo.py
-```
+## Research conventions
 
-The evaluation module explicitly handles undefined metrics,
-insufficient observations, insolvency, and mismatched
-benchmark data.
+- **Market data:** yfinance is the only provider. Daily Yahoo-reported OHLC and separately reported adjusted closes are retained; adjusted closes are not assumed to be executable prices.
+- **Dates and calendars:** session labels are timezone-naive midnight dates, normalized to nanosecond precision. Alignment uses observed sessions; prices are not forward-filled to invent tradable bars. Execution requires synchronized compatible calendars and one explicit quote currency.
+- **Time ordering:** signals are generated after a session's close using observed history; accepted fills occur at the next supplied open. The final close does not force liquidation.
+- **Costs and accounting:** configurable fixed commissions, commission bps and adverse slippage. Slippage is already embedded in fill prices; commissions are already reflected in equity. Neither should be deducted again.
+- **Risk and benchmarks:** use explicit annualization, consistent currency and price basis, comparable costs and matching valuation dates. Undefined metrics remain unavailable rather than being replaced by misleading values.
+- **Evaluation:** separate research, training, validation and out-of-sample test periods chronologically. Fit pair selection, hedge ratios and parameters only on eligible historical data. Document multiple testing, selection uncertainty and failures.
 
-Trading costs already reflected in portfolio equity are
-not deducted again.
+## Strategy projects
 
-See [Performance and Risk Methodology](docs/metrics.md)
-for mathematical definitions, evaluation conventions,
-assumptions, and limitations.
+The shared research infrastructure has been implemented. Individual strategy studies will live in independent project directories and reuse this package.
 
-## Development Roadmap
+| Project | Research focus | Status |
+| --- | --- | --- |
+| 01 — Pairs trading | Return correlation, training-period cointegration, hedge ratio estimation, spread Z-scores, long/short simulation and out-of-sample evaluation | Planned — next project |
 
-Development is organized into incremental phases.
+Subsequent projects will progressively explore traditional statistical strategies, portfolio optimization, machine learning and reinforcement learning. See [ROADMAP.md](ROADMAP.md) for the ordered research catalog, implementation history and current checkpoint.
 
-See [ROADMAP.md](ROADMAP.md) for the complete development
-plan, implementation progress, and future research projects.
+## Documentation
 
-## Project Status
+- [Development roadmap and research catalog](ROADMAP.md)
+- [Data sources and conventions](docs/data_sources.md)
+- [Statistical utilities](docs/statistics.md)
+- [Portfolio accounting](docs/portfolio.md)
+- [Backtesting and execution](docs/backtesting.md)
+- [Performance and risk metrics](docs/metrics.md)
+- [Visualization and reporting](docs/reporting.md)
+- [End-to-end validation and methodology](docs/phase0_validation.md)
+- [Infrastructure completion record](docs/phase0_completion.md)
 
-Under active development.
+## Data and generated artifacts
 
-The initial phase focuses on establishing the shared
-quantitative research infrastructure before implementing
-individual trading strategies.
+Third-party market data, Parquet cache files and root-level generated results are intended to remain local. Configure Git to ignore `/results/` and local data/cache outputs. Do not redistribute downloaded market data without checking the applicable source terms. Commit source code, tests, documentation and the dependency lockfile; intentionally publish only permitted, reproducible research artifacts.
 
-## Disclaimer
+## Limitations
 
-This repository is intended exclusively for educational
-and research purposes.
+This framework is a simplified, daily, price-only historical simulator. Yahoo Finance is not a guaranteed exchange-grade feed and may revise or omit observations. The system does not model actual borrow availability, borrowing/financing fees, dividends or split events, FX conversion, realistic broker liquidation, order-book liquidity or market impact. It does not establish complete exchange-calendar coverage or simultaneous cross-market execution.
 
-It does not provide financial advice and is not intended
-for live trading or real-money execution.
+Synthetic fixtures establish arithmetic and software behavior, not profitability. Historical performance does not demonstrate future results or readiness for live trading.

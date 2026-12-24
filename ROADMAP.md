@@ -8,13 +8,13 @@
 | Purpose | Educational quantitative finance research and software engineering portfolio |
 | Language | Python 3.12 |
 | Market data provider | `yfinance` only |
-| Current phase | Phase 0 — Core infrastructure |
-| Current step | Step 9 — Visualization and reporting |
-| Phase 0 progress | 8/10 steps complete (Steps 4, 6, 7 and 8 inferred from readiness to advance) |
+| Current phase | Core infrastructure implemented; transition to Phase 1 — Traditional statistical trading projects |
+| Current step | Step 10 implementation complete; Project 01 — Pairs Trading is next |
+| Phase 0 progress | 10/10 implementation steps delivered; final local acceptance evidence partly unreported |
 | First strategy project | Project 01 — Pairs Trading |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 
-Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is complete per the user’s confirmation on 2026-12-01; individual local results and commit hashes were not supplied. Step 6 is treated as complete based on the user’s readiness to advance on 2026-12-09; exact local verification was not supplied. Step 7 is treated as complete based on the user’s readiness to advance on 2026-12-16; exact local verification was not supplied. Step 8 is treated as complete based on the user’s readiness to advance to Step 9 on 2026-12-22; exact local checks and CI were not supplied. Step 9 is in progress. See the development log for evidence and remaining uncertainties.
+Step 1 is complete based on the user's confirmation on 2026-11-24 and terminal screenshots showing successful editable installation, local import and package builds. Step 2 is complete per the user’s confirmation on 2026-11-24. Exact local test counts, coverage, remote CI results and commit hash were not independently inspected. Step 3 is complete per the user’s confirmation on 2026-11-25; exact test counts, live demo output, CI and commit hash were not supplied. Step 4 is treated as complete based on the user’s readiness to advance to Step 5 on 2026-11-30; exact local tests, Parquet demo, coverage, CI and commit hash were not independently inspected. Step 5 is complete per the user’s confirmation on 2026-12-01; individual local results and commit hashes were not supplied. Step 6 is treated as complete based on the user’s readiness to advance on 2026-12-09; exact local verification was not supplied. Step 7 is treated as complete based on the user’s readiness to advance on 2026-12-16; exact local verification was not supplied. Step 8 is treated as complete based on the user’s readiness to advance to Step 9 on 2026-12-22; exact local checks and CI were not supplied. Step 9 is treated as complete based on the user’s readiness to advance to Step 10 on 2026-12-22. The user showed two Mypy no-untyped-call errors for Matplotlib date constructors; a targeted fix was provided, but exact rerun, local test, coverage and CI results were not supplied. Step 10 implementation is treated as complete based on the delivered integration suite, reviewed timestamp corrections, and the user's report that Step 10 work and subsequent fixes are being consolidated into one push. The two final root documentation files are prepared as replacement copies; their installation/commit is not yet observed. The user's full local quality-check output, successful live equity/crypto rerun, coverage, clean checkout and remote CI results were not provided. Do not equate implementation completion with verified acceptance. See the development log for evidence and remaining uncertainties.
 
 ## 1. Project vision
 
@@ -92,6 +92,7 @@ quantitative-trading-lab/
 │       │   ├── loader.py
 │       │   ├── cache.py
 │       │   ├── schema.py
+│       │   ├── preprocessing.py
 │       │   └── validation.py
 │       ├── statistics/
 │       │   ├── returns.py
@@ -137,7 +138,10 @@ quantitative-trading-lab/
     ├── architecture.md
     ├── methodology.md
     ├── metrics.md
-    └── reporting.md
+    ├── reporting.md
+    ├── phase0_validation.md
+    ├── phase0_completion.md
+    └── phase0_readme.md
 ```
 
 Core data flow:
@@ -168,12 +172,12 @@ Only the data layer should directly call `yfinance`. Strategies receive standard
 | 6 | Portfolio accounting and position management | Complete (user progression) | 3–5 hours |
 | 7 | Backtesting and execution engine | Complete (user progression) | 4–8 hours |
 | 8 | Performance and risk metrics | Complete (user progression) | 3–5 hours |
-| 9 | Visualization and reporting | In progress | 2–4 hours |
-| 10 | End-to-end validation and documentation | Not started | 2–3 hours |
+| 9 | Visualization and reporting | Complete (user progression) | 2–4 hours |
+| 10 | End-to-end validation and documentation | Implementation complete; local acceptance evidence pending | 2–3 hours |
 
 **Estimated total: 21–38 focused hours.** This is a rough estimate for an initial educational framework, not a deadline or a production-quality implementation estimate. Difficult data or accounting edge cases may require additional work.
 
-Allowed status values: `Not started`, `In progress`, `Blocked`, `Complete`. Mark a step complete only after its acceptance checks have been verified. Record any partial implementation or blockers in the development log.
+Track implementation completion separately from acceptance. A step may be implemented and delivered while the full local acceptance evidence is still pending. Mark individual acceptance checks complete only after their results are verified or explicitly confirmed by the user. Record partial implementation, blocked checks and approved deferrals in the development log.
 
 ### Step 1 — Repository initialization and Python packaging
 
@@ -384,7 +388,7 @@ Suggested commit: `feat: add standardized performance and risk metrics`
 - [ ] Make output directories configurable and use a headless plotting backend in automated tests.
 - [ ] Test that expected report artifacts are produced.
 
-Implementation supplied as `phase0_step9.zip` (Step 9 in progress; acceptance pending local verification):
+Implementation supplied as `phase0_step9.zip` (Step 9 treated as complete based on user progression on 2026-12-22; local verification results not supplied):
 
 - Install the sole new runtime dependency with `uv add "matplotlib>=3.10,<3.11"` (tested 3.10.8). Let uv update the existing pyproject.toml and uv.lock; no existing core files or CI workflows require replacement. yfinance remains the only market data provider.
 - New files: `src/quantlab/visualization/{__init__,exports,plots,reports}.py`, `tests/unit/{test_reports,test_report_plots}.py`, `scripts/report_demo.py`, and `docs/reporting.md`. The demo reuses the Step 8 synthetic schedule and fixed-quantity baseline. `generate_report(result, output_dir, metadata=ReportMetadata(...), periods_per_year=252, benchmark_equity=None, annual_risk_free_rate=0.0, confidence=0.95)` returns the Step 8 PerformanceSummary and writes nine files: metrics.json, metadata.json, equity.csv, trades.csv, positions.csv and four PNGs under figures (equity, drawdown, returns, positions).
@@ -396,24 +400,46 @@ Implementation supplied as `phase0_step9.zip` (Step 9 in progress; acceptance pe
 
 **Acceptance:** a sample run generates standardized reports without requiring an interactive display or manual editing.
 
+- Follow-up on 2026-12-22: user showed strict Mypy errors for untyped Matplotlib AutoDateLocator and ConciseDateFormatter constructors. Suggested targeted `# type: ignore[no-untyped-call]` on the two constructor assignments in `_style`, preserving strict Mypy elsewhere. Rerun results were not supplied.
+
 Suggested commit: `feat: generate reproducible backtest reports and plots`
 
 ### Step 10 — End-to-end validation and documentation
 
-- [ ] Run a complete offline synthetic-data pipeline from data normalization to report generation.
+- [x] Run a complete offline synthetic-data pipeline from data normalization to report generation (isolated tests passed; local full suite output not supplied).
 - [ ] Perform a manual historical-data smoke test for equities and crypto when connectivity permits.
-- [ ] Verify buy-and-hold and multi-asset long/short examples.
+- [x] Verify buy-and-hold and multi-asset long/short examples (isolated hand-checkable integration fixture passed).
 - [ ] Review all CI checks and relevant coverage reports; target approximately 90% coverage for critical mathematical and accounting logic while prioritizing meaningful tests.
-- [ ] Document install, test, run and troubleshooting commands that actually work.
-- [ ] Document data-source limitations, adjustment policy, calendars, backtesting assumptions and known risks.
+- [x] Document install, test, run and troubleshooting commands (provided in validation guide; clean-checkout verification still unreported).
+- [x] Document data-source limitations, adjustment policy, calendars, backtesting assumptions and known risks.
 - [ ] Verify a clean checkout is reproducible using locked dependencies.
-- [ ] Update the root README and this roadmap with actual outcomes.
+- [x] Prepare updated root README and ROADMAP replacement files reflecting observed outcomes and pending evidence (installation/commit by user not yet verified).
 
-**Acceptance:** the Phase 0 acceptance checklist below is satisfied or any explicitly deferred limitation is recorded and agreed upon before moving to Project 01.
+Implementation supplied as `phase0_step10.zip` (Step 10 implementation complete, including the follow-up timestamp fix; final local acceptance evidence remains partly unreported):
 
-Suggested commit: `docs: finalize phase zero research infrastructure`
+- New files: `tests/integration/test_phase0_pipeline.py`, `scripts/phase0_live_smoke.py`, `docs/phase0_validation.md`, `docs/phase0_completion.md`, `docs/phase0_readme.md`. No new dependency, data provider, core-module replacement or CI change. Merge suggested README content into existing root README rather than overwriting the user's content; review ignore rules for root results and cache outputs. Keep lockfile unchanged.
+- Eight standard-library unittest integration cases (discoverable via pytest) exercise actual canonical normalization, validation, Parquet write and verified cache hit, returns/correlation/lagged Z-score, MarketBars, next-open strategy decisions, portfolio accounting, benchmark/risk metrics, trade and position exports, and all nine report artifacts. Mock only provider-facing load_historical_data in the delivered tests. Check cache corruption fails closed, incomplete open/session bars fail, mixed equity/crypto calendars cannot be jointly backtested despite preserved research alignment, earlier decisions/fills are unchanged by future prices, and the live smoke script is tested with mocked separate histories and refuses network use without --live.
+- Hand-checkable four-session synthetic fixture: initial USD 10,000, +25 A/-25 B entered Jan 3, exit Jan 6, fixed fee USD 2/fill, 100 bps adverse slippage. Strategy equity [10000, 9771, 10392, 10392], benchmark [10000, 9848, 10348, 10598]. Gross realized USD 400, fees USD 8, slippage USD 100 already included in fills, net P&L USD 392, four fills/two closing fills, strategy return 3.92%, maximum drawdown magnitude 2.29%, benchmark return 5.98%, excess -2.06 percentage points. The fixture deliberately tests accounting and timing, not a trading signal or market edge.
+- Isolated Linux Python 3.12.16, Pandas 2.2.3, NumPy 2.3.5, PyArrow 25.0.1 and Matplotlib 3.10.8: 8 new integration tests passed; actual Parquet cache and PNG decoding verified; 22 prior Step 9 unittest cases also passed again. Actual Step 4–9 archive code was used, with isolated fail-closed import/request-validation stand-ins for unavailable Step 3 loader/exceptions and absent Statsmodels (ADF/cointegration not tested). These stand-ins are not distributed; delivered tests import the user's real Step 3 and Statsmodels package. The actual full repo, full pytest collection, Mypy/Ruff, coverage, live Yahoo retrieval, locked install, Windows, packaging and remote CI remain unverified here.
+- Manual live smoke: `uv run --locked python scripts/phase0_live_smoke.py --live --output-dir results/phase0_live`. New directory per run; AAPL equity and BTC-USD crypto simulated independently with 252 and 365 annualization factors, same USD quote basis, request 2025-01-02 inclusive to 2025-02-01 exclusive by default. Each fresh cache + second cached read, one fixed target buy at next supplied open, actual manifest in metadata, nine report files and printed results. No exact expected P&L or session count; review returned observations and limitations. Network required; explicitly opt in; CI only runs deterministic mocked tests. Actual live run not executed here.
+- Local verification: extract ZIP, `uv sync --locked`, `uv run --locked pytest tests/integration/test_phase0_pipeline.py -v`, `./scripts/check.ps1`, run manual historical smoke when available, review coverage and CI, merge README content and complete the evidence record. Commit changes and verify a separate local clean clone with `uv sync --locked --python 3.12`, package import, full pytest and `uv build`; do not delete the original environment. Record actual tests, coverage, command output, commit SHA, CI and observed live dates/results. An explicit recorded deferral for live retrieval is acceptable if the provider/network prevents it and the user approves; critical offline failure must be fixed before Project 01.
+
+#### Follow-up — timestamp precision and final documentation (2026-12-23)
+
+- The user's Windows historical smoke test reached the fresh/cache equality assertion but stopped because the fresh `timestamp` column was `datetime64[s]` and the restored Parquet column was `datetime64[ms]`. This identified a representation mismatch, not proof of mismatched date values or a successful full live run.
+- Reviewed the user's uploaded `preprocessing.py`, `cache.py`, `test_phase0_pipeline.py` and `phase0_live_smoke.py`. Normalization now converts validated, timezone-naive midnight session labels to `datetime64[ns]`; cache reads validate the stored file and canonical data before converting timestamp precision to nanoseconds. Existing valid millisecond caches remain readable without a new download, and strict frame equality is preserved. No new dependency, provider, timestamp shifting, calendar filling or change in price semantics.
+- The synthetic fixture now constructs a seconds-resolution DatetimeIndex using `.as_unit("s")` to reproduce the original failure. All eight delivered integration cases passed again in the isolated Python 3.12.16 / Pandas 2.2.3 / PyArrow 25.0.1 environment using the uploaded versions and previously reconstructed core. Independent strict round-trip checks for seconds, milliseconds, microseconds and nanoseconds all passed; an existing millisecond Parquet cache with a validated checksum was read and converted without a download. The earlier loader/Statsmodels stand-in limitations still apply; no real Yahoo request or user's full locked Windows suite was run here.
+- Recommended an optional explicit assertion for canonical `datetime64[ns]` in the integration test; whether the user added it was not observed. The live smoke script requires no code change.
+- Recommended `/results/` in the root .gitignore (preserving flexibility for project-level results). If generated results were already tracked, remove with `git rm -r --cached results/`. The user reported consolidating Step 10 and subsequent changes into one push; exact SHA and ignore-file contents were not supplied. Suggested commit message: `feat: complete core framework validation, testing, and documentation`.
+- Replacement root README and ROADMAP prepared. The README is based on the known repository files and Step 10 README draft; the user's current local README is not available for comparison. No unverified coverage percentage, CI badge, license claim or remote URL is asserted.
+
+**Acceptance:** implementation of all ten infrastructure steps is recorded. Final local-checkout acceptance is distinct: supply or record already-completed checks in `docs/phase0_completion.md`, including the successful live rerun (or explicitly accepted deferral), full quality checks, actual coverage, clean locked checkout and configured CI status. Do not claim success for an unreported check. Any critical offline failure must be fixed before proceeding to Project 01.
+
+Suggested consolidated commit: `feat: complete core framework validation, testing, and documentation`
 
 ### Phase 0 acceptance checklist
+
+The checklist tracks final local-checkout evidence, not whether code has been delivered. Isolated verification is documented above; unchecked items may already have been run locally, but their outcomes have not been supplied.
 
 - [ ] Reproducible package installation from a clean checkout.
 - [ ] Historical stock and cryptocurrency retrieval using `yfinance` only (manual live verification recorded separately from offline tests).
@@ -539,7 +565,7 @@ Deferred projects can be skipped without changing their IDs. They remain future 
 
 ## 8. Project 01 — Pairs Trading
 
-**Status:** Planned; blocked on Phase 0 completion.
+**Status:** Next project — planned, not implemented. The shared core implementation is complete; begin Project 01 once final local acceptance is confirmed or recorded deferrals are explicitly agreed. Do not repeat completed core development.
 
 **Research question:** Do statistically selected asset pairs exhibit sufficiently stable mean reversion to produce out-of-sample simulated returns after costs?
 
@@ -628,8 +654,8 @@ CI should use locked dependencies, run applicable quality checks and produce a c
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
-| 0 | Core infrastructure | In progress (8/10) |
-| 1 | Traditional statistical trading projects | Planned |
+| 0 | Core infrastructure | Implementation complete (10/10); final local acceptance evidence partly pending |
+| 1 | Traditional statistical trading projects | Next — begin with Project 01 after final infrastructure acceptance |
 | 2 | Advanced statistical and stochastic models | Planned |
 | 3 | Portfolio optimization and arbitrage | Planned; some methods deferred for data limitations |
 | 4 | Machine learning trading strategies | Planned |
@@ -642,12 +668,12 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 
 ### Current checkpoint
 
-- **Last completed step:** Phase 0, Step 8 — Performance and risk metrics (treated as complete based on readiness to advance on 2026-12-22; exact local test/CI results not supplied).
-- **Current phase:** Phase 0 — Core infrastructure.
-- **Next action:** Step 9 — Visualization and reporting. Install Matplotlib using uv, extract `phase0_step9.zip`, run the 22 new tests and offline report demo, inspect nine generated artifacts, run `scripts/check.ps1`, update README and ROADMAP, commit and verify CI. Advance to Step 10 only after verification.
-- **Repository state:** Windows local checkout, branch `main` observed; `quantlab` editable installation and package build successful. Remote URL and final Step 1 commit hash not supplied.
-- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 complete per user confirmation; isolated tests: 42 passed, ~95% statement coverage on statistics only. Step 6 treated as complete based on progression; isolated tests: 65 passed, 193/195 statements and 48/48 branches covered. Step 7 isolated tests: 59 passed, 203/203 statements and 56/56 branches covered for six new modules; 166 combined Step 5–7 tests passed. Step 8 isolated tests: 55 new and 221 combined Step 5–8 passed; metric package 252/253 statements and 58/60 branches covered. Step 9 isolated tests: 22 new unittest cases passed under Python 3.12.16 with actual Step 6–8 code; all nine demo artifacts generated, PNGs decoded, plot content checked. Local and CI results not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
-- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 completion confirmed, but exact local verification outputs not supplied. Step 6 local results not supplied. Step 7 local verification not supplied; Step 8 local verification not supplied. Step 9 full repository checks, pytest execution, coverage, strict Mypy/Ruff, packaging, locked dependency resolution and CI remain pending. Python 3.12.16 isolated Step 9 tests passed. Exact license text not inspected.
+- **Last delivered step:** Phase 0, Step 10 — End-to-end validation and documentation, including reviewed timestamp precision fixes and final replacement root documentation. All ten implementation steps delivered; exact local acceptance results remain partly unreported.
+- **Current phase:** Transition from completed core implementation to Phase 1 — Traditional statistical trading projects.
+- **Next action:** Replace root README and ROADMAP with the final copies. Confirm or record the outstanding acceptance evidence (do not rerun checks already completed successfully unless needed); use `uv run --locked python scripts/phase0_live_smoke.py --live --output-dir results/phase0_live_02` or another fresh path if the prior live run failed. Once critical offline checks and other acceptance criteria are satisfied or explicitly deferred where permitted, start Project 01 — Pairs Trading. Begin with a project-specific research question, causal training/validation/test design, configuration and tests; reuse existing core modules instead of building another backtester.
+- **Repository state:** Windows local checkout, branch `main` observed earlier; `quantlab` editable installation and package build successful in Step 1. User reported Step 10 work and subsequent fixes consolidated into one push. Exact remote URL, latest commit SHA, current working-tree state, and actual remote CI outcome not supplied.
+- **Tests / CI:** Steps 2 and 3 complete per user confirmation; Step 4 treated as complete based on progression. Step 5 complete per user confirmation; isolated tests: 42 passed, ~95% statement coverage on statistics only. Step 6 treated as complete based on progression; isolated tests: 65 passed, 193/195 statements and 48/48 branches covered. Step 7 isolated tests: 59 passed, 203/203 statements and 56/56 branches covered for six new modules; 166 combined Step 5–7 tests passed. Step 8 isolated tests: 55 new and 221 combined Step 5–8 passed; metric package 252/253 statements and 58/60 branches covered. Step 9 isolated tests: 22 new unittest cases passed under Python 3.12.16 with actual Step 6–8 code; all nine demo artifacts generated, PNGs decoded, plot content checked. Step 10 isolated tests: 8 integration cases passed with actual Step 4–9 archive implementations, real PyArrow and Matplotlib, mocked loader and import/request-validation stand-ins for missing Step 3 files and Statsmodels. The live smoke implementation was exercised with mocked data here; the user attempted a live run and observed the timestamp dtype mismatch. After reviewing the user's fix, all 8 integration cases and four timestamp precision round trips plus a legacy millisecond cache read passed in isolation. The user's successful live rerun, full local and CI results were not supplied. Planned configuration: Pytest discovery in `tests` and `projects`, Ruff lint/format, strict Mypy scoped to `src`, branch coverage of `quantlab`, and a Windows/Linux GitHub Actions matrix. Local check script auto-fixes safe Ruff issues; CI is check-only. Exact test counts, coverage, remote CI result and commit hash not supplied. No coverage threshold yet.
+- **Known blockers:** Earlier PATH and import issues resolved. Optional environment deletion initially failed due to an access-denied error; user subsequently confirmed Step 1 complete, but final clean-environment output was not shown. No known active blocker in the user’s repository. Step 4 local verification results not supplied. Step 5 completion confirmed, but exact local verification outputs not supplied. Step 6 local results not supplied. Step 7 local verification not supplied; Step 8 local verification not supplied. Step 9 isolated tests passed; reported Mypy errors received targeted constructor fixes but exact rerun results were not supplied. Step 10 isolated integration tests and timestamp regression checks passed; the user's live smoke previously failed with a dtype mismatch and the reviewed fix passed isolated verification. Successful live rerun, full repository checks, actual pytest execution, coverage, strict Mypy/Ruff, locked install, packaging, clean checkout and remote CI remain unreported. Actual Step 3 source and Statsmodels were unavailable in the isolated environment. Exact license text not inspected.
 - **Data source:** `yfinance` only. Do not add CoinGecko, Alpaca, CCXT or any other provider unless the scope is explicitly changed later.
 - **User workflow:** Work through one development step at a time, explain what is being built and why, test before progressing, suggest a descriptive Git commit, and update this file after verified milestones.
 
@@ -672,6 +698,10 @@ The numbered levels in the strategy catalog describe approximate difficulty; the
 | 2026-12-16 | Phase 0, Step 8 | Supplied performance, risk, benchmark and closing-fill metrics, structured summary, tests, demo and methodology. | 55 new tests and 221 combined Step 5–8 tests passed; 252/253 statements and 58/60 branches covered for new metrics package. Offline demo reconciled. Local checks and CI pending. |
 | 2026-12-22 | Phase 0, Step 8 | User indicated readiness for Step 9; Step 8 treated as complete. | Exact local verification and commit hashes not supplied. |
 | 2026-12-22 | Phase 0, Step 9 | Supplied reusable headless reporting, metadata, journal and position exports, four chart types, tests, offline demo and documentation. | 22 isolated unittest cases passed on Python 3.12.16; nine artifacts produced; local full checks and CI pending. |
+| 2026-12-22 | Phase 0, Step 9 | User reported two strict Mypy errors in Matplotlib date formatting; targeted no-untyped-call ignores suggested. User indicated readiness for Step 10; Step 9 treated as complete. | Rerun/local/CI results not supplied. |
+| 2026-12-22 | Phase 0, Step 10 | Supplied integration suite, explicit network-opt-in historical smoke command, validation/methodology guide, completion record and README merge guidance. | 8 isolated integration tests passed; real Parquet and nine report artifacts checked, live script exercised using mocked responses. Full local verification and CI pending. |
+| 2026-12-23 | Phase 0, Step 10 follow-up | User reported fresh seconds-resolution versus cached milliseconds-resolution timestamp mismatch in the historical smoke test. Reviewed uploaded fix in preprocessing, cache and fixture; strict equality retained. | Eight integration cases passed after the fix; s/ms/us/ns round trips and legacy ms cache read passed in isolated environment. Actual live rerun and all local quality checks not supplied. |
+| 2026-12-23 | Core implementation handoff | User consolidated Step 10 work and subsequent fixes into one push; recommended root results exclusion and a descriptive consolidated commit. Prepared updated root README and roadmap. | 10/10 implementation steps delivered; exact SHA, installation of docs, ignore-file contents, clean clone, live rerun, coverage and CI unreported. Project 01 is next after acceptance. |
 
 ### How to update this file
 
@@ -707,4 +737,4 @@ Upload the latest `ROADMAP.md` to the new chat (and share the current repository
 
 ---
 
-**Next milestone: complete Phase 0, Step 9 — Visualization and reporting.**
+**Next milestone: Project 01 — Pairs Trading. The ten core implementation steps are complete; confirm/record remaining local acceptance evidence and any permitted explicit deferrals before implementation.**
